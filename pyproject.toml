@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lumo-gate"
+version = "0.1.0"
+description = "Lumo Admission Gate: deterministic, source-weighted admission of retrieved evidence for language models."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "ChronoStrider Engineering" }]
+keywords = ["rag", "retrieval", "grounding", "llm", "hallucination", "bm25", "evidence"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Text Processing",
+]
+
+[project.urls]
+Homepage = "https://github.com/AtlasRoX/Lumo-GATE"
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools]
+packages = ["lumo_gate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

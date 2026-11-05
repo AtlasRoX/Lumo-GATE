@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Lumo Admission Gate: deterministic, source-weighted admission of retrieved evidence for language models."
 readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "MIT" }
 authors = [{ name = "ChronoStrider Engineering" }]
 keywords = ["rag", "retrieval", "grounding", "llm", "hallucination", "bm25", "evidence"]
 classifiers = [

@@ -137,4 +137,4 @@ pytest
 - N. F. Liu et al., *Lost in the Middle: How Language Models Use Long Contexts*, TACL 2024.
 - T. Gao et al., *Enabling Large Language Models to Generate Text with Citations* (ALCE), EMNLP 2023.
 
-Made by **ChronoStrider Engineering**.
+Made by **ChronoStrider Engineering**. Released under the [MIT License](LICENSE).

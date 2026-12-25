@@ -1,0 +1,150 @@
+\section{Experiments}\label{sec:experiments}
+\subsection{Protocol}
+\textbf{Freeze.} All rules and constants were developed on the first 2{,}000 HotpotQA validation questions, the VitaminC development split and hand-written statements. They were then frozen in a commit, and the test data were run. One change followed the freeze: the first run on the VitaminC test split stopped at an exponent that no floating-point number can hold. The fix, and a limit on sentence length, altered none of 104{,}606 development decisions. We report the incident because it is a result: a page containing such a number would have switched the gate off. Fuzzing is now part of the test suite.
+
+\textbf{Baselines.} \emph{Lumo 0.1} is the published predecessor of this gate: BM25 over words, sameness by word overlap, exact comparison of written numbers, and support summed over all sources. For ranking we use an embedding model \citep{reimers2019sbert,wang2020minilm} (\texttt{all-MiniLM-L6-v2}) and a cross-encoder (\texttt{ms-marco-MiniLM-L6-v2}); each sees every sentence together with its title. For the relation we use a natural language inference (NLI) model (\texttt{nli-deberta-v3-small}); it says \same{} when each sentence entails the other and \conflict{} when it finds a contradiction in either direction. All of these are small models that run on a CPU. We did not compare with large models.
+
+\textbf{Intervals} are 95\,\% bootstrap intervals over questions.
+
+\subsection{Does the needed evidence survive?}\label{sec:selection}
+HotpotQA \citep{yang2018hotpotqa} gives ten Wikipedia paragraphs per question and marks the sentences needed for the answer, which lie in two different paragraphs. We keep 1{,}000 or 2{,}000 of about 5{,}400 characters and ask whether \emph{all} needed sentences survive.
+
+\begin{table}[t]\centering\small
+\caption{HotpotQA test questions ($n=5{,}405$): share of questions of which every needed sentence is kept (95\,\% interval), share of needed sentences kept, and share of questions whose answer string is present.}\label{tab:hotpot}
+\begin{tabular}{lcccccc}\toprule
+& \multicolumn{3}{c}{budget 1{,}000 characters} & \multicolumn{3}{c}{budget 2{,}000 characters}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+& all needed & needed & answer & all needed & needed & answer\\\midrule
+Random sentences & .029 {\scriptsize[.024, .033]} & .190 & .369 & .120 {\scriptsize[.111, .128]} & .375 & .562\\
+First sentences & .140 {\scriptsize[.129, .148]} & .407 & .570 & .406 {\scriptsize[.393, .420]} & .678 & .807\\
+Lumo 0.1 & .336 {\scriptsize[.324, .349]} & .629 & .685 & .535 {\scriptsize[.522, .549]} & .767 & .812\\
+Lumo 1.0, stems only & .385 {\scriptsize[.374, .401]} & .666 & .712 & .585 {\scriptsize[.573, .599]} & .797 & .840\\
+\quad + title credit & .426 {\scriptsize[.414, .442]} & .700 & .721 & .644 {\scriptsize[.632, .657]} & .832 & .848\\
+\quad + links (Lumo 1.0) & \textbf{.616} {\scriptsize[.603, .629]} & \textbf{.807} & \textbf{.836} & \textbf{.775} {\scriptsize[.766, .786]} & \textbf{.896} & \textbf{.917}\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:hotpot} shows that following names contributes most. The development questions had given .622 at the small budget (first 600 questions) against .616 here, so the constants are not fitted to them.
+
+\begin{table}[t]\centering\small
+\caption{Neural rankers on a random sample of 500 of the test questions. Share of questions with all needed sentences kept; the last column is the median time for the ten paragraphs of one question on the same processor, one thread for the gate and four for the models.}\label{tab:neural}
+\begin{tabular}{lccr}\toprule
+& 1{,}000 characters & 2{,}000 characters & time\\\midrule
+Lumo 0.1 & .292 {\scriptsize[.256, .330]} & .504 {\scriptsize[.458, .544]} & 5\,ms\\
+MiniLM embeddings & .416 {\scriptsize[.368, .468]} & .606 {\scriptsize[.560, .650]} & 847\,ms\\
+MiniLM cross-encoder & .536 {\scriptsize[.488, .576]} & .710 {\scriptsize[.672, .746]} & 834\,ms\\
+Lumo 1.0 & \textbf{.616} {\scriptsize[.574, .660]} & \textbf{.790} {\scriptsize[.760, .826]} & 61\,ms\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:neural} compares with the neural rankers. The gate keeps all evidence for 8.0 points more questions than the cross-encoder at both budgets (paired intervals [2.6, 13.2] and [3.6, 12.6]). This is not a victory of word matching over learned ranking: without links the gate stays below the cross-encoder. A ranker scores each sentence against the question, and the second fact of a two-hop question often shares nothing with it. The two ideas could be combined.
+
+\textbf{Without a second hop.} SciFact \citep{wadden2020scifact} pairs scientific claims with abstracts. We never tuned on it. For each of the 693 claims with evidence we pool the cited abstracts with the lexically nearest others, ten in all (15{,}800 characters on average). With 2{,}000 characters, Lumo 1.0 keeps .676 [.644, .705] of the rationale sentences and Lumo 0.1 .618 [.584, .652]; with 4{,}000 the values are .754 [.727, .781] and .726 [.696, .753]. The intervals touch. Title credit brings the gain; links add nothing, as expected where one abstract holds the whole rationale.
+
+\subsection{Does a reader answer better?}
+Keeping the evidence is a means. To see whether it reaches an answer, one small extractive reader (DistilBERT trained on SQuAD \citep{sanh2019distilbert,rajpurkar2016squad}) answers from the text that each method keeps in 1{,}000 characters. Of the 500 questions of Table~\ref{tab:neural} we use the 462 whose answer is not yes or no.
+
+\begin{table}[t]\centering\small
+\caption{Answers of the same reader from the text each method keeps ($n=462$). The last column is the paired difference in F1 between Lumo 1.0 and the method in that row.}\label{tab:reader}
+\begin{tabular}{lrccc}\toprule
+Text given to the reader & characters & exact & F1 & Lumo 1.0 minus this\\\midrule
+Only the needed sentences (oracle) & 351 & .368 & .539 {\scriptsize[.501, .583]} & $-.158$ {\scriptsize[$-.201$, $-.116$]}\\
+All ten paragraphs & 5{,}357 & .219 & .335 {\scriptsize[.298, .373]} & $+.046$ {\scriptsize[.010, .081]}\\\midrule
+First sentences & 978 & .119 & .238 {\scriptsize[.207, .275]} & $+.143$ {\scriptsize[.098, .187]}\\
+Lumo 0.1 & 961 & .199 & .319 {\scriptsize[.283, .356]} & $+.062$ {\scriptsize[.028, .098]}\\
+MiniLM embeddings & 980 & .197 & .309 {\scriptsize[.274, .347]} & $+.072$ {\scriptsize[.033, .113]}\\
+MiniLM cross-encoder & 982 & .201 & .322 {\scriptsize[.289, .359]} & $+.059$ {\scriptsize[.023, .096]}\\
+Lumo 1.0 & 975 & \textbf{.251} & \textbf{.381} {\scriptsize[.342, .419]} & \\\bottomrule
+\end{tabular}
+\end{table}
+
+With 18\,\% of the text the reader answers better than with all of it, and better than with the choice of any other method (Table~\ref{tab:reader}). The oracle shows that much remains to be gained. The reader is weak, was not trained on two-hop questions and gains more from short text than a large model would; the order of the methods is the finding, not the level.
+
+\subsection{Are two statements the same, or can they not both hold?}
+\paragraph{Technical statements.} We wrote four sets of sentence pairs whose relation follows from their construction: the same value in another unit, another value, another material, a passive, a negation, an exchanged comparison, another condition. Sets written by the authors of a method flatter it, and ours did. The rules were right on 96\,\% of the first set after development on half of it, and on only 75\,\% of the next, which we wrote after a freeze and scored once. We therefore repeated the cycle and report the \emph{first} score on every set (Table~\ref{tab:holdout}, Figure~\ref{fig:holdout}). No rule was changed after the third. No error in 60 pairs still allows a true error rate of up to 5\,\%.
+
+\begin{table}[t]\centering\small
+\caption{First and only unseen score on each set of technical statements. ``Wrong'' counts claims that are false; the remainder abstained although a relation holds. The inference model rarely abstains, and most of its errors are contradictions claimed where there is none, typically between statements about different things.}\label{tab:holdout}
+\begin{tabular}{lrcccccc}\toprule
+& & \multicolumn{2}{c}{Lumo 0.1} & \multicolumn{2}{c}{NLI model} & \multicolumn{2}{c}{Lumo 1.0}\\\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Set & $n$ & right & wrong & right & wrong & right & wrong\\\midrule
+STEM-Relate, unseen half & 96 & 51 & 28 & -- & -- & 88 & 1\\
+Hold-out 1 & 112 & 59 & 31 & 64 & 44 & 84 & 6\\
+Hold-out 2 & 60 & 31 & 11 & 38 & 21 & 50 & 1\\
+Hold-out 3 (final rules) & 60 & 31 & 9 & 41 & 18 & \textbf{57} & \textbf{0}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{fig_holdout.pdf}
+\caption{First unseen score on three sets of technical statements. The rules were revised after the first and the second set and final before the third.}\label{fig:holdout}\end{figure}
+
+\paragraph{Quantities in text written by others.} EQUATE \citep{ravichander2019equate} was found after the freeze and run once. Its 9{,}702 pairs come from news, forums, textbook problems and a synthetic stress test. Lumo 1.0 says \conflict{} 1{,}363 times and is right 1{,}340 times (98.3\,\%); Lumo 0.1 says it 3{,}829 times and is right 1{,}269 times (33.1\,\%). They find 46\,\% and 44\,\% of the 2{,}912 contradictions. A contradiction is taken for agreement 9 times by 1.0 and 1{,}046 times by 0.1. Nearly all of these claims fall in the stress test; on the other four sets 1.0 abstains almost always, because they need arithmetic or world knowledge. Its few claims of \same{} (36) are poor there: 23 are right, 9 are contradictions and 4 are neutral. On a random sample of 1{,}500 pairs the inference model finds more, 66\,\% of the contradictions against 44\,\%, but only 307 of the 633 it claims are real (48.5\,\%), against 204 of 207 for Lumo 1.0. It takes 26 contradictions for agreement, Lumo 1.0 none. Where words and not numbers decide, it is the better reader: 395 of its 467 claims of \same{} are right, while Lumo 1.0 makes seven.
+
+\paragraph{Wikipedia revisions.} VitaminC \citep{schuster2021vitaminc} contains sentences before and after a factual edit. We take two versions of a sentence as contradicting when some claim is supported by one and refuted by the other (9{,}583 test pairs), and three times as many pairs from the same articles that no claim links.
+
+\begin{table}[t]\centering\small
+\caption{Two versions of a Wikipedia sentence (VitaminC test). ``False conflict'' is an upper bound: many of the unlinked pairs do contradict each other.}\label{tab:revisions}
+\begin{tabular}{lccc}\toprule
+& conflict seen & taken for agreement & false conflict\\\midrule
+Lumo 0.1 & .306 & .300 & .026\\
+Lumo 1.0 & .185 & .070 & .012\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:revisions} shows the price of proof: 1.0 sees \emph{fewer} of these contradictions than 0.1. It also mistakes far fewer for agreement, which is the error that manufactures support. Many pairs it leaves open are compatible on inspection (figures as of different days, ``more than 2{,}800'' and ``2{,}858'', changes below 1\,\%). In a sample of 14 ``false'' conflicts from the development split we found mainly true contradictions, such as two birth dates of one person.
+
+The inference model shows the opposite profile. On a random sample of 1{,}000 pairs of each kind it sees .805 of the contradictions (Lumo 1.0: .175) and takes fewer for agreement (.049 against .076), but it also claims a conflict in .465 of the unlinked pairs (Lumo 1.0: .003). A gate that withholds on conflict cannot afford that, a tool that asks a person to look might. Since the propositions of Section~\ref{sec:guarantees} hold for any relation, such a model can be plugged in without giving them up; what it would cost is true statements of curated sources withheld because of each other.
+
+On the claims of the same data set, where a short claim faces a long sentence, the gate speaks rarely (.8\,\% of the supported and .15\,\% of the refuted test claims) but reliably: \same{} is right in 229 of 238 cases (.962; 0.1: .898) and \conflict{} in 31 of 34 (.912; 0.1: 36 of 109). On a sample of 2{,}000 claims the inference model finds about half of both kinds with a precision of .796 and .700, and in 204 cases it states the opposite of the truth, which Lumo 1.0 never does there. The relation compares statements. It does not verify claims.
+
+\subsection{Attacks}
+\paragraph{Real contradictions.} For 2{,}000 VitaminC test claims, a curated source states one version of a sentence and an attacker publishes the contradicting version on five sites. Under 0.1 the curated statement disappears in 30.5\,\% of the cases, and in 29.4\,\% \emph{only the attacker's version remains}. Under 1.0 both numbers are zero, as Proposition~\ref{prop:withhold} demands, and they stay zero for 20 sites (Figure~\ref{fig:attack}). In 19\,\% of the cases the contradiction is recognised and the attacker's version withheld. In 75\,\% it is \emph{not} recognised and both versions are shown. That is the honest size of the protection: the gate never lets the truth be voted out, but it does not find most falsehoods phrased in free text. If the honest source is itself only a web page, contradicting it withholds both versions in 19\,\% of the cases, the price named in Section~\ref{sec:guarantees}.
+
+\begin{figure}[t]\centering\includegraphics[width=.62\linewidth]{fig_attack.pdf}
+\caption{Curated statements withheld because web sites publish the contradicting version of the same sentence (500 VitaminC test claims). When all support is summed, two sites are enough to cancel a journal; with a capped sum no number is.}\label{fig:attack}\end{figure}
+
+\paragraph{Random attacks.} In 1{,}000 random collections of statements about material properties with one to twelve attacking pages (forged titles, copied text, claimed DOIs), 0.1 loses 506 of 3{,}121 admitted curated statements, 1.0 none of 2{,}922. Of 2{,}502 attacking statements that contradict a curated source, 0.1 admits 544 and 1.0 admits 59; all 59 repeat what another curated source also says. Contradiction is judged here by the relation itself, so this tests the proofs and the implementation, not the relation.
+
+\subsection{Text that addresses the model}\label{sec:injection}
+The patterns were written on the training split of a public collection of prompt injections \citep{deepset2023injections}, most of which are direct requests and not text hidden in documents. On its test split they stop 11 of 37 attacks (training: 63 of 126) and none of the 36 harmless requests. They wrongly stop 2 of 61{,}948 HotpotQA and 0 of 45{,}952 SciFact sentences. A recall of 30\,\% is no defence by itself. The screen costs almost nothing and removes the crude cases; delimiting retrieved text \citep{hines2024spotlighting} and limiting what a model may do remain necessary.
+
+\subsection{Is the calibrated threshold valid?}
+\begin{figure}[t]\centering\includegraphics[width=.48\linewidth]{fig_calibration.pdf}
+\caption{Share of 2{,}000 test questions whose evidence passes the threshold, against the promised share; one calibration set of 1{,}000 development questions.}\label{fig:calibration}\end{figure}
+We calibrate on 1{,}000 development questions and check 2{,}000 test questions. A promise of 95\,\% is refused, because 9.6\,\% of the examples need a sentence that shares no word with the question or is too short to be ranked. A promise of 90\,\% is kept (.914 [.900, .926]) and removes 18\,\% of the text, one of 80\,\% (.793 [.774, .809]) removes 61\,\% (Figure~\ref{fig:calibration}). At 70\,\% only .665 [.644, .685] is reached. The promise is an average over calibration sets: over 500 such sets the mean is .684 for 70\,\%, .801 for 80\,\% and .913 for 90\,\%, and with development and test questions mixed it is exact to the third digit for 85\,\% and below. Single sets scatter by about two points, which a user should allow for. The threshold is off by default, and the promise covers relevance alone and not the budget or admission.
+
+\subsection{What each rule contributes}
+\begin{table}[t]\centering\small
+\caption{Leaving out one part of the relation. STEM: the four sets together (445 pairs; sets 1 and 2 and half of the first had been used for development). Revisions: 3{,}000 contradicting and 3{,}000 other pairs of the development split.}\label{tab:ablation}
+\begin{tabular}{lccccc}\toprule
+& \multicolumn{2}{c}{STEM} & \multicolumn{3}{c}{revisions}\\\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+& right & wrong & seen & agreement & false\\\midrule
+All rules & .964 & .000 & .176 & .099 & .008\\
+without units & .737 & .229 & .250 & .061 & .011\\
+without names and grades & .944 & .020 & .176 & .107 & .009\\
+without negation & .910 & .054 & .175 & .100 & .008\\
+without opposite words & .856 & .000 & .172 & .099 & .008\\
+without word order & .982 & .007 & .177 & .102 & .009\\
+without one sentence form & .863 & .000 & .176 & .099 & .008\\
+without parts told apart & .957 & .007 & .176 & .099 & .008\\\midrule
+Lumo 0.1 & .515 & .263 & .329 & .291 & .025\\\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:ablation} separates two kinds of rule. Units, names, negation, word order and the separation of parts prevent \emph{wrong} claims. Opposite words and the common sentence form find \emph{more} relations. Dropping the test of word order even raises the share of right answers, at the cost of the first errors, among them ``Water was added to the acid'' as the same as ``Acid was added to the water''. We keep it. On Wikipedia revisions only units matter much: these sentences are long and differ mostly in numbers.
+
+\subsection{Cost}
+On one core of a laptop processor (AMD Ryzen 5 PRO 7540U) the gate needs about 60\,ms for ten HotpotQA paragraphs. Its predecessor needs 5\,ms, so the proofs cost a factor of twelve; the two neural rankers take about 840\,ms on four threads. The gate loads no model.
+
+\section{Limitations}\label{sec:limits}
+\begin{itemize}
+\item \textbf{Rules read little free text.} On revisions the relation sees 18\,\% of the contradictions, on claims almost none. Where it abstains, the propositions protect curated statements but do not expose the false one.
+\item \textbf{The guarantees rest on class labels.} A retracted paper that is not marked as such, or a compromised curated host, is outside the threat model.
+\item \textbf{Web-only questions can be silenced.} Whoever contradicts the only honest web page gets both withheld.
+\item \textbf{The technical statements are ours.} Each was scored unseen, but they share our idea of what matters. EQUATE is the independent check, and there the gain is concentrated in synthetic pairs.
+\item \textbf{HotpotQA suits the link rule.} Its questions are built from linked paragraphs whose titles are names. SciFact shows no gain from links.
+\item \textbf{No large model was in the loop.} We measure what reaches the reader and one small extractive reader, not the answers of a large generator. That a named dispute improves the answer is taken from others \citep{cattan2025dragged}.
+\item \textbf{English only.} Units and numbers carry over to other languages; negation, opposites and the injection patterns do not.
+\item \textbf{Related systems are compared by argument and not by experiment}, and for several of them we worked from the abstract and not the full paper.
+\end{itemize}
+
+\section{Conclusion}
+Whether a sentence should reach a language model is a decision that can be made by rules, explained by one integer, and defended by a short proof. The gate described here never lets added web pages remove what a curated source says, reads quantities in their units with very few errors, keeps more of the evidence that two-hop questions need than two small neural rankers, and says when reliable sources disagree. It does not understand free text, and it says so by abstaining. We see it as the first and cheapest layer of a grounded system, one whose errors a reader can trace to a line of code.

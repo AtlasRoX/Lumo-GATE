@@ -1,19 +1,4 @@
 test contradicting 9583 other 28749
 Lumo 0.1: seen 0.3059  taken for agreement 0.3001 | false conflict 0.0260
-Traceback (most recent call last):
-  File "bench\relation_revisions.py", line 33, in <module>
-    p, n = [fn(*x) for x in pos], [fn(*x) for x in neg]
-            ^^^^^^
-  File "lumo_gate\relation.py", line 257, in relate
-    return relate_statements(analyse(a), analyse(b), same_overlap, conflict_overlap)
-                             ^^^^^^^^^^
-  File "lumo_gate\relation.py", line 146, in analyse
-    quantities, ids, rest = read(sentence)
-                            ^^^^^^^^^^^^^^
-  File "lumo_gate\quantities.py", line 296, in read
-    other, other_step = _value(nxt.group(2))
-                        ^^^^^^^^^^^^^^^^^^^^
-  File "lumo_gate\quantities.py", line 200, in _value
-    return float(mantissa) * 10.0 ** power, 10.0 ** (power - decimals)
-                             ~~~~~^^~~~~~~
-OverflowError: (34, 'Result too large')
+Lumo 1.0: seen 0.1845  taken for agreement 0.0699 | false conflict 0.0115
+39.5 s

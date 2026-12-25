@@ -1,0 +1,8 @@
+only the needed sentences exact 0.368  F1 0.539 [0.501,0.583]  chars 351  (56 s)
+everything               exact 0.219  F1 0.335 [0.298,0.373]  chars 5357  (797 s)
+first sentences          exact 0.119  F1 0.238 [0.207,0.275]  chars 978  (121 s)
+Lumo 0.1                 exact 0.199  F1 0.319 [0.283,0.356]  chars 961  (174 s)
+Lumo 1.0                 exact 0.251  F1 0.381 [0.342,0.419]  chars 975  (171 s)
+MiniLM embeddings        exact 0.197  F1 0.309 [0.274,0.347]  chars 980  (107 s)
+MiniLM cross-encoder     exact 0.201  F1 0.322 [0.289,0.359]  chars 982  (107 s)
+1586 s

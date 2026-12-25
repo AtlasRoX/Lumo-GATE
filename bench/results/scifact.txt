@@ -3,3 +3,11 @@ budget 2000 random           needed kept 0.119 [0.101,0.141]  all kept 0.063  at
 budget 2000 first sentences  needed kept 0.058 [0.044,0.074]  all kept 0.036  at least one 0.098
 budget 2000 Lumo 0.1         needed kept 0.618 [0.584,0.652]  all kept 0.475  at least one 0.775
 budget 2000 stems only       needed kept 0.635 [0.605,0.666]  all kept 0.498  at least one 0.786
+budget 2000 stems + titles   needed kept 0.676 [0.645,0.705]  all kept 0.544  at least one 0.814
+budget 2000 Lumo 1.0         needed kept 0.676 [0.644,0.705]  all kept 0.544  at least one 0.814
+budget 4000 random           needed kept 0.251 [0.223,0.278]  all kept 0.143  at least one 0.397
+budget 4000 first sentences  needed kept 0.154 [0.131,0.179]  all kept 0.095  at least one 0.237
+budget 4000 Lumo 0.1         needed kept 0.726 [0.696,0.753]  all kept 0.570  at least one 0.861
+budget 4000 stems only       needed kept 0.742 [0.713,0.768]  all kept 0.599  at least one 0.873
+budget 4000 stems + titles   needed kept 0.754 [0.727,0.781]  all kept 0.626  at least one 0.872
+budget 4000 Lumo 1.0         needed kept 0.754 [0.727,0.781]  all kept 0.626  at least one 0.872

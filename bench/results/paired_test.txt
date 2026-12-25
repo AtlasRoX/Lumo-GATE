@@ -1,0 +1,4 @@
+budget 1000: Lumo 1.0 - MiniLM embeddings: +0.200 [+0.144,+0.256]
+budget 2000: Lumo 1.0 - MiniLM embeddings: +0.184 [+0.134,+0.234]
+budget 1000: Lumo 1.0 - MiniLM cross-encoder: +0.080 [+0.026,+0.132]
+budget 2000: Lumo 1.0 - MiniLM cross-encoder: +0.080 [+0.036,+0.126]

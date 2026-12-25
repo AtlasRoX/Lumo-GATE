@@ -1,0 +1,36 @@
+\appendix
+\section{Reproduction}
+The code is at \url{https://github.com/AtlasRoX/Lumo-GATE}. \texttt{python bench/fetch.py} downloads the public data and compares every file with the SHA-256 sum of the version used here. Each experiment is one script in \texttt{bench/}, and its output is stored in \texttt{bench/results/}. The history of the repository contains the three freezes, so the order of development and scoring can be checked. The neural models are pinned to a commit in \texttt{bench/neural.py}.
+
+\begin{center}\small\begin{tabular}{ll}\toprule
+Result & Script\\\midrule
+Table~\ref{tab:hotpot} & \texttt{selection\_hotpot.py -{}-split test}\\
+SciFact & \texttt{selection\_scifact.py}\\
+Neural rankers, reader, inference model & \texttt{neural.py rank|read|relate -{}-split test}\\
+Table~\ref{tab:holdout} & \texttt{stem\_relate.py}, \texttt{stem\_holdout\_1.py} to \texttt{\_3.py}\\
+EQUATE & \texttt{equate.py -{}-nli}\\
+Table~\ref{tab:revisions}, claims & \texttt{relation\_revisions.py}, \texttt{relation\_vitaminc.py}\\
+Time & \texttt{speed.py}\\
+Attacks & \texttt{attack\_real.py}, \texttt{attack\_curve.py}, \texttt{random\_attacks.py}\\
+Injections & \texttt{injection.py}\\
+Calibration & \texttt{conformal.py}, \texttt{conformal\_draws.py}\\
+Table~\ref{tab:ablation} & \texttt{ablation.py}\\\bottomrule
+\end{tabular}\end{center}
+
+The first scores of the technical sets belong to the versions of the rules at that time (the parents of the commits that name them); running the scripts today gives the higher scores of the final rules on sets that have since been used for development.
+
+\section{Examples of the relation}
+\begin{center}\small\begin{tabular}{>{\raggedright\arraybackslash}p{.33\linewidth}>{\raggedright\arraybackslash}p{.36\linewidth}l}\toprule
+Statement & Compared with & Relation\\\midrule
+The yield strength of S355 steel is 355\,MPa. & The yield strength of S355 steel is 0.355\,GPa. & \same\\
+ & The yield strength of S355 steel is 480\,MPa. & \conflict\\
+ & The yield strength of S690 steel is 690\,MPa. & \new\ (another steel)\\
+Water boils at 100\,\si{\celsius} at 1\,atm. & Water boils at 120\,\si{\celsius} at 2\,atm. & \new\ (another condition)\\
+Lead is denser than iron. & Iron is less dense than lead. & \same\\
+ & Iron is denser than lead. & \conflict\\
+Insulin lowers the level of glucose in the blood. & The level of glucose in the blood is lowered by insulin. & \same\\
+The upper bearing failed after 200 hours. & The lower bearing failed after 200 hours. & \new\ (another part)\\
+Acid was added to the water. & Water was added to the acid. & \new\ (roles exchanged)\\
+The glacier retreats every year. & The glacier advances every year. & \new\ (\emph{missed})\\
+Bacteria break down the oil. & The oil is broken down by bacteria. & \new\ (\emph{missed})\\\bottomrule
+\end{tabular}\end{center}

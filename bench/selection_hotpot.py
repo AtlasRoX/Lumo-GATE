@@ -1,6 +1,6 @@
 """Which sentences are kept (HotpotQA distractor validation, Yang et al., EMNLP 2018): 10 paragraphs per question, the
 needed sentences are marked. The first 2,000 questions were used for development, the other 5,405 are the test set."""
-import argparse, json, random, sys, time
+import argparse, random, sys, time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]

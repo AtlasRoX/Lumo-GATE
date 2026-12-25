@@ -137,13 +137,13 @@ def bm25(query: list[str], docs: list[list[str]], k1: float = BM25_K1, b: float 
 
 
 def relevance(query: str, sentences: list[str], titles: list[str], title_weight: float = TITLE_WEIGHT,
-              link_weight: float = LINK_WEIGHT) -> list[float]:
+              link_weight: float = LINK_WEIGHT, k1: float = BM25_K1, b: float = BM25_B) -> list[float]:
     """BM25 of each sentence, plus title_weight times that of its passage's title for the words the sentence lacks, plus
     a link: a passage whose title one of the best sentences names holds the next fact of a question that needs two. Its
     first sentence gets link_weight of that sentence's relevance, the second half as much, and so on."""
     q = terms(query)
     docs = [terms(s) for s in sentences]
-    own = bm25(q, docs)
+    own = bm25(q, docs, k1, b)
     if not title_weight or not any(titles):
         return own
     distinct = sorted(set(titles))
@@ -151,7 +151,7 @@ def relevance(query: str, sentences: list[str], titles: list[str], title_weight:
     n = len(docs)
     df = Counter(t for d in docs for t in set(d))
     out = []
-    for score, d, title in zip(own, docs, titles):
+    for score, d, title in zip(own, docs, titles, strict=True):
         have = set(d)
         extra = sum(math.log(1 + (n - df[t] + 0.5) / (df[t] + 0.5)) for t in set(heads[title]) & set(q) if t not in have)
         out.append(score + title_weight * extra)
@@ -211,8 +211,8 @@ def score_facts(facts: list[Fact], weights: dict[str, int], relation: Relation |
                 facts[x].supported_by.append(facts[y].doc)
     external = weights["external"]
     curated = [sum(w for w in back.values() if w > external) for back in backing]
-    solid = [weights[f.cls] + c for f, c in zip(facts, curated)]  # without the support of web pages
-    strength = [s + min(sum(w for w in back.values() if w <= external), EXTERNAL_SUPPORT_MAX) for s, back in zip(solid, backing)]
+    solid = [weights[f.cls] + c for f, c in zip(facts, curated, strict=True)]  # without the support of web pages
+    strength = [s + min(sum(w for w in back.values() if w <= external), EXTERNAL_SUPPORT_MAX) for s, back in zip(solid, backing, strict=True)]
     contested = [False] * len(facts)  # contradicted by a source of its own class or a higher one
     against: list[int] = [0] * len(facts)
     for i, j in conflict:
@@ -246,13 +246,15 @@ def score_facts(facts: list[Fact], weights: dict[str, int], relation: Relation |
 def gate(query: str, passages: list[dict[str, Any]], budget_chars: int = 6000, text_key: str = "passage_text",
          classify: Callable[[dict[str, Any]], str] | None = None, *, relation: Relation | None = None, min_relevance: float = 0.0,
          weights: dict[str, int] | None = None, per_passage: int = PER_PASSAGE_MAX_SENTENCES, title_weight: float = TITLE_WEIGHT,
-         link_weight: float = LINK_WEIGHT, min_sentence_chars: int = MIN_SENTENCE_CHARS, same_overlap: float = SAME_OVERLAP, conflict_overlap: float = CONFLICT_OVERLAP,
-         rank_boost: dict[str, float] | None = None) -> GateResult:
+         link_weight: float = LINK_WEIGHT, min_sentence_chars: int = MIN_SENTENCE_CHARS, same_overlap: float = SAME_OVERLAP,
+         conflict_overlap: float = CONFLICT_OVERLAP, rank_boost: dict[str, float] | None = None, bm25_k1: float = BM25_K1,
+         bm25_b: float = BM25_B, veto: Callable[[Fact], bool] | None = None) -> GateResult:
     """Admit the sentences of `passages` that answer `query`, are trustworthy (K >= 1) and fit in `budget_chars`.
 
     classify: source class of a passage, instead of passage_class. relation: a second opinion (for example an NLI model)
     on pairs the rules leave undecided; it returns "same", "conflict" or "new". min_relevance: leave out sentences whose
-    score is below this share of the best one (see calibrate())."""
+    score is below this share of the best one (see calibrate()). veto: called for each admitted sentence; True withholds
+    it (K = 0). It cannot admit anything."""
     weights = {**SOURCE_WEIGHTS, **(weights or {})}
     classes = [(classify or passage_class)(p) for p in passages]
     if unknown := sorted({c for c in classes if c not in weights}):
@@ -266,13 +268,14 @@ def gate(query: str, passages: list[dict[str, Any]], budget_chars: int = 6000, t
             result.sentences_in += 1
             if len(s) >= min_sentence_chars:
                 raw.append((i, pos, s))
-    scores = relevance(query, [s for _, _, s in raw], [str(passages[i].get("title") or "") for i, _, _ in raw], title_weight, link_weight)
+    scores = relevance(query, [s for _, _, s in raw], [str(passages[i].get("title") or "") for i, _, _ in raw], title_weight, link_weight,
+                       bm25_k1, bm25_b)
     # Relevance is measured against the best sentence of the same class or a better one: a page cannot raise the bar for others.
-    top = {c: max((sc for (i, _, _), sc in zip(raw, scores) if weights[classes[i]] >= weights[c]), default=0.0) for c in set(classes)}
+    top = {c: max((sc for (i, _, _), sc in zip(raw, scores, strict=True) if weights[classes[i]] >= weights[c]), default=0.0) for c in set(classes)}
     sources, result.copies = group_sources(passages, classes, text_key)
     boost = rank_boost or {}
     facts = [Fact(doc=i, source=sources[i], text=s, position=pos, score=sc, cls=classes[i])
-             for (i, pos, s), sc in zip(raw, scores) if sc > 0 and sc >= min_relevance * top[classes[i]]]
+             for (i, pos, s), sc in zip(raw, scores, strict=True) if sc > 0 and sc >= min_relevance * top[classes[i]]]
     facts.sort(key=lambda f: (-f.score * boost.get(f.cls, 1.0), -weights[f.cls], f.doc, f.position))
     result.irrelevant = result.sentences_in - len(facts)
     addressed = [f for f in facts if instruction_in(f.text)]
@@ -289,6 +292,10 @@ def gate(query: str, passages: list[dict[str, Any]], budget_chars: int = 6000, t
     facts = compared
     same, conflict = score_facts(facts, weights, relation, same_overlap, conflict_overlap)
     result.disputes = [Dispute(facts[i], facts[j]) for i, j in conflict if weights[facts[i].cls] > 0 and weights[facts[j].cls] > 0]
+
+    for f in facts:
+        if veto and f.K >= 1 and veto(f):
+            f.K, f.reason = 0, f.reason + ", vetoed"
 
     # Budget: a fact already shown comes again only when there is room left after the new ones.
     twins: dict[int, set[int]] = defaultdict(set)
@@ -355,7 +362,7 @@ def calibrate(examples: list[tuple[str, list[dict[str, Any]], Callable[[int, str
         raw = [x for x in every if len(x[1]) >= min_sentence_chars]
         scores = relevance(query, [s for _, s in raw], [str(passages[i].get("title") or "") for i, _ in raw], title_weight)
         best = max(scores, default=0.0)
-        kept = [sc / best if best else 0.0 for (i, s), sc in zip(raw, scores) if needed(i, s)]
+        kept = [sc / best if best else 0.0 for (i, s), sc in zip(raw, scores, strict=True) if needed(i, s)]
         kept += [0.0 for i, s in every if len(s) < min_sentence_chars and needed(i, s)]
         if kept:
             lowest.append(min(kept))

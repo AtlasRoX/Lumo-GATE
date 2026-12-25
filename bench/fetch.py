@@ -1,0 +1,29 @@
+"""Download the public data sets of the evaluation into bench/data and check them against the versions the paper used."""
+import hashlib, sys, tarfile, urllib.request
+from pathlib import Path
+D = Path(__file__).parent / "data"
+HF, EQ = "https://huggingface.co/datasets", "https://media.githubusercontent.com/media/AbhilashaRavichander/EQUATE/master/ProcessedDatasets"
+FILES = {  # file: (address, sha256)
+    "vitaminc_dev.jsonl": (f"{HF}/tals/vitaminc/resolve/main/dev.jsonl", "544934677f5d133873e6d38f4557f8966f4efa5d3d70874ffe6913f2091b86b5"),
+    "vitaminc_test.jsonl": (f"{HF}/tals/vitaminc/resolve/main/test.jsonl", "7ad1808dbc30c62e0a1427a53022d0dfaff668a1fde3c4b612a2d266edd753ad"),
+    "hotpot_val.parquet": (f"{HF}/hotpotqa/hotpot_qa/resolve/main/distractor/validation-00000-of-00001.parquet", "c20b638ca82b21d04fe12e14ff417ad05153d4d215a65de54497fca4e972f7c6"),
+    "inj_train.parquet": (f"{HF}/deepset/prompt-injections/resolve/main/data/train-00000-of-00001-9564e8b05b4757ab.parquet", "2e10bc7ab30f542c97e4e83e2a5683000b5057d25ec10908784c631d44124c04"),
+    "inj_test.parquet": (f"{HF}/deepset/prompt-injections/resolve/main/data/test-00000-of-00001-701d16158af87368.parquet", "39ac797cabc157eeed58435a08593b2952bb6cb16fc394a2d383f447cc7b246e"),
+    "scifact.tar.gz": ("https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz", "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be"),
+    "equate/AWPNLI.jsonl": (f"{EQ}/AWPNLI.jsonl", "61e2d96d0ce9588d3e82e878b796748be690ddf84dce7466e15391f34639140e"),
+    "equate/NewsNLI.jsonl": (f"{EQ}/NewsNLI.jsonl", "440f564f0513c5c8d3c8997da661977aed85c8fb1f5450adbf1de1824073e80f"),
+    "equate/RTE_Quant.jsonl": (f"{EQ}/RTE_Quant.jsonl", "fb4245022b9d3c3b8a3e188c9fdbce33755dca2cfdee438add5aff7b0d98fbaa"),
+    "equate/RedditNLI.jsonl": (f"{EQ}/RedditNLI.jsonl", "7ae74bd7d6b535e9085723885171161864c37e79909e040d74373ca026b5e862"),
+    "equate/StressTest.jsonl": (f"{EQ}/StressTest.jsonl", "c0d7996314bcc1032ea53ea2b403d18339ac302e3b60fc39c71351b76582ab8b"),
+}
+
+if __name__ == "__main__":
+    bad = 0
+    for name, (url, digest) in FILES.items():
+        path = D / name; path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.exists(): urllib.request.urlretrieve(url, path)
+        same = hashlib.sha256(path.read_bytes()).hexdigest() == digest; bad += not same
+        print("ok     " if same else "CHANGED", name, flush=True)
+    if not (D / "scifact/data").exists():
+        with tarfile.open(D / "scifact.tar.gz") as t: t.extractall(D / "scifact", filter="data")
+    sys.exit(bool(bad))

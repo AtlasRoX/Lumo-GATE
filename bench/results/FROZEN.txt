@@ -1,0 +1,1 @@
+81c088e feat: comparatives, irregular verbs and numbered parts; final freeze of the rules of 1.0

@@ -1,0 +1,29 @@
+test 55197
+Lumo 0.1 {"same": {"said": 500, "right": 449, "precision": 0.898, "recall": 0.01623048004626952}, "conflict": {"said": 109, "right": 36, "precision": 0.3302752293577982, "recall": 0.001776461880088823}, "inverted": 106}
+Traceback (most recent call last):
+  File "bench\relation_vitaminc.py", line 30, in <module>
+    s = score(rows, fn); print(name, json.dumps(s, default=lambda x: round(x, 4)))
+        ^^^^^^^^^^^^^^^
+  File "bench\relation_vitaminc.py", line 15, in score
+    c = Counter((GOLD[r["label"]], fn(r["claim"], r["evidence"])) for r in rows)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "python\Lib\collections\__init__.py", line 607, in __init__
+    self.update(iterable, **kwds)
+  File "python\Lib\collections\__init__.py", line 699, in update
+    _count_elements(self, iterable)
+  File "bench\relation_vitaminc.py", line 15, in <genexpr>
+    c = Counter((GOLD[r["label"]], fn(r["claim"], r["evidence"])) for r in rows)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "lumo_gate\relation.py", line 257, in relate
+    return relate_statements(analyse(a), analyse(b), same_overlap, conflict_overlap)
+                                         ^^^^^^^^^^
+  File "lumo_gate\relation.py", line 146, in analyse
+    quantities, ids, rest = read(sentence)
+                            ^^^^^^^^^^^^^^
+  File "lumo_gate\quantities.py", line 296, in read
+    other, other_step = _value(nxt.group(2))
+                        ^^^^^^^^^^^^^^^^^^^^
+  File "lumo_gate\quantities.py", line 200, in _value
+    return float(mantissa) * 10.0 ** power, 10.0 ** (power - decimals)
+                             ~~~~~^^~~~~~~
+OverflowError: (34, 'Result too large')

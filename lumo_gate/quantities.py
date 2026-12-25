@@ -189,15 +189,20 @@ def _split_symbols(word: str) -> tuple[float, Dim] | None:
     return None
 
 
+def _power(digits: str) -> int:
+    """An exponent, limited to what a float holds with any unit: a page may contain 10^99999."""
+    return max(-90, min(90, int(digits[:6])))
+
+
 def _value(raw: str) -> tuple[float, float]:
     """(value, size of the last digit written)."""
     exp = _EXPONENT.search(raw)
-    body, power = (raw[: exp.start()], int(exp.group(1))) if exp else (raw, 0)
+    body, power = (raw[: exp.start()], _power(exp.group(1))) if exp else (raw, 0)
     body = body.replace(",", "").replace(" ", "")
     mantissa, _, e = body.lower().partition("e")
-    power += int(e) if e else 0
-    decimals = len(mantissa.partition(".")[2])
-    return float(mantissa) * 10.0 ** power, 10.0 ** (power - decimals)
+    power += _power(e) if e else 0
+    decimals = min(len(mantissa.partition(".")[2]), 60)
+    return min(float(mantissa), 1e60) * 10.0 ** power, 10.0 ** (power - decimals)
 
 
 _IN_UNIT = re.compile(r"\d\s?(?:[A-Za-zµμΩ]+(?:\^?-?\d)?[\s/·*(.]{1,2}){0,4}$")
@@ -236,7 +241,7 @@ def read(sentence: str) -> tuple[list[Quantity], frozenset[str], str]:
     text = re.sub(r"\[\d+(?:[,-]\s?\d+)*\]|\b\d{1,2}:\d{2}\b", " ", normalize(sentence))
     text = re.sub(r"\brevolutions (?:per|a) minute\b|\brev/min\b|\br\.p\.m\.", "rpm", text)
     text = re.sub(r"(?<=\d)\s1/(?=[A-Za-zµμΩ(])", "/", text)  # "1.2e-6 1/K"
-    text = _POWER_ONLY.sub(lambda m: m.group(0) if re.search(r"\d\s?[x*·]\s?$", text[:m.start()]) else f"1e{int(m.group(1))}", text)
+    text = _POWER_ONLY.sub(lambda m: m.group(0) if re.search(r"\d\s?[x*·]\s?$", text[:m.start()]) else f"1e{_power(m.group(1))}", text)
     out: list[Quantity] = []
     rest: list[str] = []
     end = 0
@@ -407,6 +412,8 @@ def compare(a: Quantity, b: Quantity) -> str | None:
     if gap == 0 and (a.strict or b.strict) and not (open_a and open_b and (a.lo == b.lo or a.hi == b.hi)):
         return "differ" if exact or tol == 0.0 else "near"  # "more than seven" and "seven"
     ends_a, ends_b = ([x for x in (q.lo, q.hi) if abs(x) != inf] for q in (a, b))
+    if not ends_a or not ends_b:
+        return "near"  # "before 2010+" says nothing
     if open_a and open_b and (a.lo == -inf) != (b.lo == -inf):
         return "near"  # one from above, one from below
     close = BOUND_TOL if open_a != open_b else rel

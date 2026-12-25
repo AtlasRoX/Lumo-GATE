@@ -69,3 +69,10 @@ def test_calibration_refuses_a_promise_it_cannot_keep():
         calibrate([good] * 5, 0.1)
     with pytest.raises(ValueError, match="no threshold keeps"):
         calibrate([("colour of the sky", [_p(STEEL, "internal")], lambda d, s: True)] * 30, 0.1)
+
+
+def test_a_veto_withholds_and_never_admits():
+    ps = [_p(STEEL, "official"), _p("The yield strength of S355 steel falls when it is hot.", "unverified", "https://b.example/2")]
+    seen = []
+    r = gate("yield strength of S355 steel", ps, veto=lambda f: seen.append(f.doc) or True)
+    assert not r.texts and seen == [0] and r.quarantined == 2 and "vetoed" in r.facts[0].reason + r.facts[1].reason

@@ -1,0 +1,54 @@
+   Lumo 0.1 | same -> conflict | The mean distance of Mars from the Sun is 1.52 AU. | The mean distance of Mars from the Sun is about 1.5 AU.
+   Lumo 0.1 | same -> new | The human genome contains about 3.2 billion base pairs. | The human genome contains approximately 3,200,000,000 base pairs.
+   Lumo 0.1 | same -> conflict | The processor runs at 3.6 GHz. | The processor runs at 3600 MHz.
+   Lumo 0.1 | same -> new | The river discharges 1,800 cubic metres per second. | The river discharges 1800 m³/s.
+   Lumo 0.1 | same -> new | The solution was stirred for 90 minutes. | The solution was stirred for 1.5 h.
+   Lumo 0.1 | same -> new | The solar constant is 1361 W/m². | The solar constant is 1.361 kW/m^2.
+   Lumo 0.1 | same -> new | The capacitor is charged to 12 volts. | The capacitor is charged to 12 V.
+   Lumo 0.1 | same -> new | The dose must not exceed 50 mg per day. | The dose must not be more than 50 mg per day.
+   Lumo 0.1 | same -> new | Bacteria break down the oil. | The oil is broken down by bacteria.
+   Lumo 0.1 | same -> new | Diamond is harder than quartz. | Quartz is softer than diamond.
+   Lumo 0.1 | same -> new | The orbit of the comet is not stable. | The orbit of the comet is unstable.
+   Lumo 0.1 | same -> new | The viscosity of honey is higher than the viscosity of water. | The viscosity of water is lower than the viscosity of honey.
+   Lumo 0.1 | conflict -> same | The solar constant is 1361 W/m². | The solar constant is 1361 kW/m².
+   Lumo 0.1 | conflict -> new | The capacitor is charged to 12 volts. | The capacitor is charged to 48 V.
+   Lumo 0.1 | conflict -> same | Diamond is harder than quartz. | Quartz is harder than diamond.
+   Lumo 0.1 | conflict -> new | The orbit of the comet is stable. | The orbit of the comet is unstable.
+   Lumo 0.1 | conflict -> new | Insulin lowers the level of glucose in the blood. | Insulin raises the level of glucose in the blood.
+   Lumo 0.1 | conflict -> new | The function is continuous at the origin. | The function is discontinuous at the origin.
+   Lumo 0.1 | conflict -> new | The glacier retreats every year. | The glacier advances every year.
+   Lumo 0.1 | conflict -> same | The virus survives on dry surfaces. | The virus does not survive on dry surfaces.
+   Lumo 0.1 | conflict -> new | The theorem holds for infinite sets. | The theorem does not hold for infinite sets.
+   Lumo 0.1 | conflict -> new | The alarm sounded before the valve closed. | The alarm sounded after the valve closed.
+   Lumo 0.1 | conflict -> same | The rock is magnetic. | The rock is not magnetic.
+   Lumo 0.1 | conflict -> new | The compiler is faster than the interpreter. | The compiler is slower than the interpreter.
+   Lumo 0.1 | conflict -> new | Shading reduces the output of the solar panel. | Shading increases the output of the solar panel.
+   Lumo 0.1 | conflict -> new | The process is exothermic. | The process is endothermic.
+   Lumo 0.1 | new -> same | Acid was added to the water. | Water was added to the acid.
+   Lumo 0.1 | new -> same | The predator controls the population of the prey. | The prey controls the population of the predator.
+   Lumo 0.1 | new -> same | The train travels from Paris to Lyon in 2 hours. | The train travels from Lyon to Marseille in 2 hours.
+Lumo 0.1: right 31/60 = 0.517, wrong 9, abstained 20 | {'same fact': '8/20', 'contradiction': '6/20', 'other thing or condition': '17/20'}
+   Lumo 1.0 | same -> new | The concrete reached a compressive strength of 40 MPa after 28 days. | After 28 days the concrete reached a compressive strength of 40 N/mm².
+   Lumo 1.0 | same -> new | Bacteria break down the oil. | The oil is broken down by bacteria.
+   Lumo 1.0 | conflict -> new | The glacier retreats every year. | The glacier advances every year.
+Lumo 1.0: right 57/60 = 0.950, wrong 0, abstained 3 | {'same fact': '18/20', 'contradiction': '19/20', 'other thing or condition': '20/20'}
+   NLI | same -> conflict | The mean distance of Mars from the Sun is 1.52 AU. | The mean distance of Mars from the Sun is about 1.5 AU.
+   NLI | same -> conflict | The concrete reached a compressive strength of 40 MPa after 28 days. | After 28 days the concrete reached a compressive strength of 40 N/mm².
+   NLI | same -> conflict | The solution was stirred for 90 minutes. | The solution was stirred for 1.5 h.
+   NLI | same -> conflict | The solar constant is 1361 W/m². | The solar constant is 1.361 kW/m^2.
+   NLI | same -> new | The new coating never cracked in the tests. | The new coating did not crack in the tests.
+   NLI | conflict -> same | The process is exothermic. | The process is endothermic.
+   NLI | new -> conflict | The mean distance of Mars from the Sun is 1.52 AU. | The mean distance of Jupiter from the Sun is 5.2 AU.
+   NLI | new -> conflict | The northern slope is covered with snow. | The southern slope is covered with snow.
+   NLI | new -> conflict | The concrete reached 25 MPa after 7 days. | The concrete reached 40 MPa after 28 days.
+   NLI | new -> conflict | Acid was added to the water. | Water was added to the acid.
+   NLI | new -> conflict | The predator controls the population of the prey. | The prey controls the population of the predator.
+   NLI | new -> conflict | The panel delivers 300 W at noon. | The panel delivers 80 W at sunset.
+   NLI | new -> conflict | The tensile strength of the fibre is 3.5 GPa. | The tensile strength of the matrix is 80 MPa.
+   NLI | new -> conflict | The Airbus A320 seats 180 passengers. | The Airbus A380 seats 525 passengers.
+   NLI | new -> conflict | The train travels from Paris to Lyon in 2 hours. | The train travels from Lyon to Marseille in 2 hours.
+   NLI | new -> conflict | Vitamin C is soluble in water. | Vitamin D is soluble in fat.
+   NLI | new -> conflict | The input voltage is 230 V. | The output voltage is 12 V.
+   NLI | new -> conflict | The liver stores glycogen. | The liver produces bile.
+   NLI | new -> conflict | Neptune has 16 known moons. | Uranus has 28 known moons.
+NLI: right 41/60 = 0.683, wrong 18, abstained 1 | {'same fact': '15/20', 'contradiction': '19/20', 'other thing or condition': '7/20'}

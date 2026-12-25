@@ -19,6 +19,7 @@ from .text import STOP, stem
 
 SAME_OVERLAP = 0.7
 CONFLICT_OVERLAP = 0.8
+MAX_CHARS = 1000  # a longer "sentence" is a table or an attack on the running time; it is related to nothing
 MAX_EXTRA = 2  # content words one sentence may have on top of the other's before a disagreement is no longer certain
 LONG_ENOUGH = 6  # shared words from which one of them may stand elsewhere in the sentence
 
@@ -143,6 +144,8 @@ def _positive(comparative: str) -> str:
 
 @lru_cache(maxsize=8192)
 def analyse(sentence: str) -> Statement:
+    if len(sentence) > MAX_CHARS:
+        return Statement((), frozenset(), frozenset(), (), False, True, None, frozenset())
     quantities, ids, rest = read(sentence)
     negated = len(_NEGATION.findall(rest)) % 2 == 1
     rest = re.sub(r"\b(?:cannot|never|neither|nor|none|currently|unable|fail(?:s|ed)? to|lack(?:s|ed|ing)?|non-)", " ", rest, flags=re.I)
@@ -193,7 +196,7 @@ def _ordered(a: tuple[str, ...], b: tuple[str, ...], shared: frozenset[str], tur
             prev, row[j] = row[j], prev + 1 if w == v else max(row[j], row[j - 1])
     if row[-1] < min(len(x), len(y)) - 1:
         return False
-    k = next(k for k, (v, w) in enumerate(zip(x, y)) if v != w) if x[: len(y)] != y[: len(x)] else 0
+    k = next(k for k, (v, w) in enumerate(zip(x, y, strict=False)) if v != w) if x[: len(y)] != y[: len(x)] else 0
     return not (x[k + 1:k + 2] == y[k:k + 1] and y[k + 1:k + 2] == x[k:k + 1])
 
 

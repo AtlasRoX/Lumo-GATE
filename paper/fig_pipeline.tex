@@ -1,0 +1,52 @@
+% The gate as a diagram. The colours are shared with fig_example.tex and figures.py.
+\begin{tikzpicture}[diagram]
+% --- input
+\foreach \c/\x/\y in {dgreen/.3/1.52,dblue/.15/1.26,dorange/0/1.0}{
+  \draw[fill=\c,rounded corners=1pt] (\x,\y) rectangle +(1.15,.8);
+  \foreach \l in {.18,.33,.48,.63} \draw[line width=.4pt,black!55] (\x+.14,\y+\l) -- +(.87,0);}
+\node[below] at (.72,.98) {Passages};
+\node[token,fill=dlav,signal,signal to=east,signal from=nowhere,minimum width=9mm] (q) at (.72,-1.1) {$q$};
+\node[below=1mm of q] {Question};
+% --- relevance
+\node[block,fill=dpink,minimum width=43mm,minimum height=10mm,rotate=90] (rel) at (3.0,0) {Relevance Ranking};
+\coordinate (split) at (2.05,1.55);
+\draw[flow] (1.5,1.55) -- (split) -- (split -| rel.north);
+\draw[flow] (q.east) -- (q.east -| rel.north);
+\node[block,sharp corners,draw,fill=dyellow,minimum width=4.5mm,minimum height=22mm] (sen) at (4.45,-1.0) {};
+\foreach \y in {-1.75,-1.45,-1.15,-.85,-.55,-.25} \draw[line width=.4pt,black!55] (4.32,\y) -- (4.58,\y);
+\node[below=1mm of sen,align=center] {Relevant\\ Sentences};
+\draw[flow] (sen.west -| rel.south) -- (sen.west);
+% --- the gate
+\node[draw,dashed,rounded corners=8pt,fill=dgrey,minimum width=52mm,minimum height=47mm] (gate) at (8.0,-.1) {};
+\node[rotate=90] at (10.3,-.1) {Admission Gate};
+\node[block,fill=dblue,minimum width=37mm] (adm) at (7.7,1.35) {Admission Score $K$};
+\node[block,fill=dmint,minimum width=37mm] (cmp) at (7.7,-.15) {Relation of Pairs};
+\node[block,fill=dpeach,minimum width=37mm] (scr) at (7.7,-1.65) {Instruction Screen};
+\draw[flow] (sen.east |- scr.west) -- (scr.west);
+\foreach \a/\b in {scr/cmp,cmp/adm}{
+  \draw[flow] ([xshift=-16mm]\a.north) -- ([xshift=-16mm]\b.south);
+  \draw[flow] ([xshift=16mm]\a.north) -- ([xshift=16mm]\b.south);}
+\node at (7.7,.62) {\textsc{same}\,/\,\textsc{conflict}};
+\node at (7.7,-.88) {$\cdots$};
+\draw[flow,rounded corners=6pt] (split) -- (2.05,2.85) -- (7.7,2.85) -- (adm.north);
+\fill (split) circle (1.3pt);
+\node[above] at (4.9,2.85) {Source Classes and Independence};
+% --- outcomes
+\node[hex,fill=dgreen] (k1) at (11.9,1.35) {$K\!\ge\!1$};
+\node[hex,fill=dyellow] (k0) at (11.9,.35) {$K\!=\!0$};
+\node[hex,fill=dorange] (kn) at (11.9,-.65) {$K\!<\!0$};
+\draw[flow] (adm.east) -- (k1.west);
+\coordinate (fan) at (10.85,1.35);
+\draw[flow,rounded corners=5pt] (fan) -- (10.85,.35) -- (k0.west);
+\draw[flow,rounded corners=5pt] (fan) -- (10.85,-.65) -- (kn.west);
+\node[right=1mm of k0] {withheld};
+\node[right=1mm of kn] {blocked};
+\node[block,fill=dpeach,minimum width=17mm,minimum height=9mm,rotate=90] (bud) at (13.6,1.75) {Budget};
+\draw[flow] (k1.east) -- (k1.east -| bud.north);
+\draw[fill=dgreen,rounded corners=1pt] (14.75,1.35) rectangle +(1.05,.8);
+\foreach \l in {.18,.33,.48,.63} \draw[line width=.4pt,black!55] (14.89,1.35+\l) -- +(.77,0);
+\draw[flow] (bud.south) -- (14.75,1.75);
+\node[below,align=center] at (15.28,1.33) {Admitted\\ Text};
+\node[hex,fill=dlav,minimum width=26mm] (dis) at (12.75,-1.9) {Disputes, Variants};
+\draw[flow,rounded corners=5pt] (cmp.east) -- (10.0,-.15) -- (10.0,-1.9) -- (dis.west);
+\end{tikzpicture}

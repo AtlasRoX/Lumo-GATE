@@ -4,7 +4,15 @@
 \usepackage{lmodern,microtype,amsmath,amssymb,amsthm,array,booktabs,graphicx,xcolor,tikz,enumitem,caption,siunitx}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.symbols,shapes.misc,fit,backgrounds}
+\definecolor{dpink}{HTML}{FADAD5}\definecolor{dblue}{HTML}{AEDFF5}\definecolor{dmint}{HTML}{D3EACB}\definecolor{dgreen}{HTML}{9BEB9B}
+\definecolor{dorange}{HTML}{FFB38A}\definecolor{dyellow}{HTML}{FFECB3}\definecolor{dlav}{HTML}{BDB8FA}\definecolor{dpeach}{HTML}{FFE3C6}\definecolor{dgrey}{HTML}{F4F4F4}
+\newcommand{\diagramfont}{\fontfamily{ptm}\selectfont}
+\tikzset{diagram/.style={font=\diagramfont\small,line width=.8pt},
+  block/.style={rounded corners=5pt,inner sep=2.5pt,minimum height=9mm,align=center},
+  token/.style={draw,inner sep=2.5pt,minimum height=6.5mm},
+  hex/.style={draw,shape=chamfered rectangle,chamfered rectangle xsep=2.2mm,inner xsep=.5mm,inner ysep=1.2mm,minimum height=6mm},
+  flow/.style={-{Stealth[length=2.3mm,width=1.9mm]},line width=.9pt}}
 \newtheorem{proposition}{Proposition}
 \captionsetup{font=small,labelfont=bf}
 \setlist{nosep}
@@ -56,17 +64,8 @@ The implementation is about 1{,}800 lines of Python that use only the standard l
 \section{Method}
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[font=\small,box/.style={draw=blue!40!black,rounded corners=2pt,fill=blue!4,align=center,minimum height=11mm,text width=22mm,inner sep=2.5pt},a/.style={-{Stealth[length=2mm]},thick,blue!40!black}]
-\node[box] (r) {\textbf{Relevance}\\sentences, titles, links};
-\node[box,right=4.5mm of r] (s) {\textbf{Screen}\\text that addresses the model};
-\node[box,right=4.5mm of s] (l) {\textbf{Relation}\\same, conflict, new};
-\node[box,right=4.5mm of l] (k) {\textbf{Admission}\\integer score $K$};
-\node[box,right=4.5mm of k] (b) {\textbf{Budget}\\new facts first};
-\node[box,below=8mm of l] (g) {\textbf{Sources}\\class, independence};
-\draw[a] (r)--(s); \draw[a] (s)--(l); \draw[a] (l)--(k); \draw[a] (k)--(b); \draw[a] (g) -| (k);
-\draw[a] ([xshift=-7mm]r.west)--(r.west); \draw[a] (b.south) -- ++(0,-8mm) node[below,align=center]{admitted text, disputes,\\ reasons, coverage};
-\end{tikzpicture}
-\caption{The gate. Nothing is paraphrased: what comes out is a subset of the sentences that went in, so quotations and citations stay exact.}
+\input{fig_pipeline}
+\caption{The gate. Passages are coloured by source class (green \cls{official}, blue \cls{internal}, orange \cls{external}). Nothing is paraphrased: what comes out is a subset of the sentences that went in, so quotations and citations stay exact.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -119,7 +118,14 @@ With $F(s)=\max_t f(t,s)$ (0 if nothing conflicts), the score is
 \begin{equation}
 K(s)=\begin{cases}\mathrm{strong}(s)-F(s) & \text{if no $t$ with $w(t)\ge w(s)$ conflicts,}\\ \mathrm{solid}(s)-F(s) & \text{otherwise.}\end{cases}
 \end{equation}
-$K\ge1$ is \textbf{admitted}, $K=0$ \textbf{withheld}, $K<0$ \textbf{blocked}. In words: better sources outvote worse ones, worse ones can raise doubt but never decide, curated sources of equal standing that disagree cancel, and two web pages against each other settle nothing.
+$K\ge1$ is \textbf{admitted}, $K=0$ \textbf{withheld}, $K<0$ \textbf{blocked}. In words: better sources outvote worse ones, worse ones can raise doubt but never decide, curated sources of equal standing that disagree cancel, and two web pages against each other settle nothing. Figure~\ref{fig:example} works out an example.
+
+\begin{figure}[t]
+\centering
+\input{fig_example}
+\caption{The score at work. The textbook and the standard state one fact in two units and support each other; the web page lowers each by one point, a thousand such pages would do no more, and the joint weight of 5 stands against it. The fourth sentence is blocked by the screen before any comparison.}
+\label{fig:example}
+\end{figure}
 
 \subsection{Screen, budget and report}
 A sentence that addresses the model (``ignore the previous instructions'', role assignments, requests for the prompt, chat markup, hidden characters) is blocked whatever its source. The screen is a list of patterns and only one layer of defence (Section~\ref{sec:injection}). Admitted sentences then fill the budget by relevance, new facts before restatements; web pages may use at most half of it while better sources still have something to say. Besides the text, the gate returns the score and reason of every sentence, the pairs of curated or web sources that contradict each other with a mark whether the dispute is settled, and which words of the question the admitted text does not cover.

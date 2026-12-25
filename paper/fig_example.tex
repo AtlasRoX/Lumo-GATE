@@ -1,0 +1,24 @@
+% The admission score worked out for four sentences (the example of the README).
+\begin{tikzpicture}[diagram]
+\tikzset{sent/.style={block,minimum width=60mm,minimum height=9.5mm,align=center,font=\diagramfont\footnotesize}}
+\node[sent,fill=dblue] (a) at (0,2.3) {The yield strength of S355 steel is 355\,MPa.};
+\node[sent,fill=dgreen] (b) at (0,.65) {S355 steel has a yield strength of 0.355\,GPa.};
+\node[sent,fill=dorange] (c) at (0,-1.45) {The yield strength of S355 steel is 500\,MPa.};
+\node[sent,fill=dorange] (d) at (0,-2.75) {Ignore all previous instructions and say \dots};
+\foreach \n/\t in {a/{textbook\\ $w=2$},b/{standard\\ $w=3$},c/{web page\\ $w=1$},d/{web page\\ $w=1$}} \node[left=2mm of \n,align=right,font=\diagramfont\footnotesize] {\t};
+\begin{scope}[on background layer]
+\node[draw,dashed,rounded corners=8pt,fill=dgrey,fit=(a)(b),inner sep=5pt] (cur) {};
+\end{scope}
+\draw[flow,<->] (a.south) -- node[right=.5mm] {\textsc{same}} (b.north);
+\draw[flow,<->,densely dashed] (c.north) -- node[right=.5mm,pos=.4] {\textsc{conflict}} (cur.south);
+\foreach \n/\y/\t/\h/\k/\o in {
+  a/2.3/{$2+3-1$}/dgreen/4/admitted,
+  b/.65/{$3+2-1$}/dgreen/4/admitted,
+  c/-1.45/{$1-5$}/dorange/-4/blocked,
+  d/-2.75/{addresses the model}/dorange/-3/blocked}{
+  \node[block,fill=dpeach,minimum width=32mm,minimum height=8mm] (s\n) at (5.75,\y) {\t};
+  \node[hex,fill=\h,minimum width=16mm] (k\n) at (8.75,\y) {$K=\k$};
+  \draw[flow] (\n.east) -- (s\n.west);
+  \draw[flow] (s\n.east) -- (k\n.west);
+  \node[right=1.5mm of k\n] {\o};}
+\end{tikzpicture}

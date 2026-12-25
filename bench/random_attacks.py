@@ -7,7 +7,7 @@ from lumo_gate.relation import relate
 from test_guarantees import QUERY, _attack, _honest
 
 if __name__ == "__main__":
-    for name, g in (("Lumo 0.1", lumo_v0.gate), ("Lumo 1.0", lg.gate)):
+    for name, g in (("Lumo 0.1", lumo_v0.gate), ("Lumo 1.1", lg.gate)):
         admitted = lost = false = got_in = backed = 0
         for seed in range(1000):
             rng = random.Random(seed); honest = _honest(rng, rng.randint(2, 7)); attack = _attack(rng, rng.randint(1, 12), honest); n = len(honest)

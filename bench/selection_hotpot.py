@@ -44,7 +44,7 @@ def chance(q, ps, b):
 
 METHODS = {"random": chance, "first sentences": lead, "Lumo 0.1": lambda q, ps, b: lumo_v0.gate(q, ps, b).texts,
            "stems only": v1(title_weight=0.0, link_weight=0.0),
-           "stems + titles": v1(link_weight=0.0), "Lumo 1.0": v1()}
+           "stems + titles": v1(link_weight=0.0), "Lumo 1.1": v1()}
 
 def one(args):
     r, budget, names = args
@@ -62,7 +62,7 @@ def interval(x, seed=0):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("--split", default="dev"); a.add_argument("--n", type=int, default=0); a.add_argument("--budgets", default="1000,2000")
-    a.add_argument("--methods", default="random,first sentences,Lumo 0.1,stems only,stems + titles,Lumo 1.0"); a = a.parse_args()
+    a.add_argument("--methods", default="random,first sentences,Lumo 0.1,stems only,stems + titles,Lumo 1.1"); a = a.parse_args()
     t = time.time(); rows = load(a.split); rows = rows[: a.n] if a.n else rows; names = a.methods.split(",")
     with ProcessPoolExecutor(3) as pool:
         for b in map(int, a.budgets.split(",")):

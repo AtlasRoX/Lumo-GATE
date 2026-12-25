@@ -1,0 +1,2 @@
+Lumo 1.0.0 (tag v1), hold-out 4 : right 33 wrong 6 of 60
+Lumo 1.0.0 (tag v1), hold-out 5 : right 37 wrong 4 of 60

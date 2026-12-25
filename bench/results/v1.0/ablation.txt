@@ -1,0 +1,9 @@
+Lumo 0.1                     STEM (445): right 0.515 wrong 0.263 | revisions: seen 0.329 taken for agreement 0.291 false 0.0250
+all rules                    STEM (445): right 0.964 wrong 0.000 | revisions: seen 0.176 taken for agreement 0.099 false 0.0083
+without units                STEM (445): right 0.737 wrong 0.229 | revisions: seen 0.250 taken for agreement 0.061 false 0.0113
+without names and grades     STEM (445): right 0.944 wrong 0.020 | revisions: seen 0.176 taken for agreement 0.107 false 0.0087
+without negation             STEM (445): right 0.910 wrong 0.054 | revisions: seen 0.175 taken for agreement 0.100 false 0.0083
+without opposite words       STEM (445): right 0.856 wrong 0.000 | revisions: seen 0.172 taken for agreement 0.099 false 0.0080
+without word order           STEM (445): right 0.982 wrong 0.007 | revisions: seen 0.177 taken for agreement 0.102 false 0.0090
+without one sentence form    STEM (445): right 0.863 wrong 0.000 | revisions: seen 0.176 taken for agreement 0.099 false 0.0083
+without parts told apart     STEM (445): right 0.957 wrong 0.007 | revisions: seen 0.176 taken for agreement 0.099 false 0.0083

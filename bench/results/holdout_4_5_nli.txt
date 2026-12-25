@@ -1,0 +1,4 @@
+Lumo 1.1: right 56/60 = 0.933, wrong 0, abstained 4 | {'same fact': '17/20', 'contradiction': '19/20', 'other thing or c
+NLI: right 38/60 = 0.633, wrong 20, abstained 2 | {'same fact': '12/20', 'contradiction': '18/20', 'other thing or condi
+Lumo 1.1: right 51/60 = 0.850, wrong 0, abstained 9 | {'same fact': '16/20', 'contradiction': '15/20', 'other thing or c
+NLI: right 42/60 = 0.700, wrong 17, abstained 1 | {'same fact': '13/20', 'contradiction': '20/20', 'other thing or condi

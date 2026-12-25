@@ -1,0 +1,2 @@
+Lumo 0.1: admitted curated statements withheld by the attack 506/3121; attacker statements that contradict a curated source and are admitted 544/2502, of these also stated by another curated source 153
+Lumo 1.0: admitted curated statements withheld by the attack 0/2922; attacker statements that contradict a curated source and are admitted 59/2502, of these also stated by another curated source 59

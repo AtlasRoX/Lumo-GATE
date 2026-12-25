@@ -1,6 +1,6 @@
 \appendix
 \section{Reproduction}
-The code is at \url{https://github.com/AtlasRoX/Lumo-GATE}. \texttt{python bench/fetch.py} downloads the public data and compares every file with the SHA-256 sum of the version used here. Each experiment is one script in \texttt{bench/}, and its output is stored in \texttt{bench/results/}. The history of the repository contains the three freezes, so the order of development and scoring can be checked. The neural models are pinned to a commit in \texttt{bench/neural.py}.
+The code is at \url{https://github.com/AtlasRoX/Lumo-GATE}. \texttt{python bench/fetch.py} downloads the public data and compares every file with the SHA-256 sum of the version used here. Each experiment is one script in \texttt{bench/}, and its output is stored in \texttt{bench/results/}. The history of the repository contains the five freezes, so the order of development and scoring can be checked. The neural models are pinned to a commit in \texttt{bench/neural.py}.
 
 \begin{center}\small\begin{tabular}{ll}\toprule
 Result & Script\\\midrule
@@ -8,8 +8,10 @@ Table~\ref{tab:hotpot} & \texttt{selection\_hotpot.py -{}-split test}\\
 SciFact & \texttt{selection\_scifact.py}\\
 Neural rankers, reader, inference model & \texttt{neural.py rank|read|relate -{}-split test}\\
 Paired differences & \texttt{paired.py}\\
-Table~\ref{tab:holdout} & \texttt{stem\_relate.py}, \texttt{stem\_holdout\_1.py} to \texttt{\_3.py}\\
-EQUATE & \texttt{equate.py -{}-nli}\\
+Table~\ref{tab:holdout} & \texttt{stem\_relate.py}, \texttt{stem\_holdout\_1.py} to \texttt{\_5.py}\\
+EQUATE, SICK & \texttt{equate.py -{}-nli}, \texttt{sick.py}\\
+Samples given to the inference model & \texttt{samples.py}\\
+Table~\ref{tab:false} & \texttt{false\_alarm.py -{}-split test -{}-n 2000 [-{}-no-titles]}\\
 Table~\ref{tab:revisions}, claims & \texttt{relation\_revisions.py}, \texttt{relation\_vitaminc.py}\\
 Time & \texttt{speed.py}\\
 Attacks & \texttt{attack\_real.py}, \texttt{attack\_curve.py}, \texttt{random\_attacks.py}\\
@@ -18,10 +20,10 @@ Calibration & \texttt{conformal.py}, \texttt{conformal\_draws.py}\\
 Table~\ref{tab:ablation} & \texttt{ablation.py}\\\bottomrule
 \end{tabular}\end{center}
 
-The first scores of the technical sets belong to the versions of the rules at that time (the parents of the commits that name them); running the scripts today gives the higher scores of the final rules on sets that have since been used for development.
+The figures of Lumo 1.0 are stored in \texttt{bench/results/v1.0/} and its code on the branch \texttt{v1}; \texttt{false\_alarm.py} and \texttt{sick.py} take the path of another version with \texttt{-{}-package}. The first scores of the technical sets belong to the versions of the rules at that time (the parents of the commits that name them); running the scripts today gives the higher scores of the final rules on sets that have since been used for development.
 
 \section{Examples of the relation}
-\begin{center}\small\begin{tabular}{>{\raggedright\arraybackslash}p{.33\linewidth}>{\raggedright\arraybackslash}p{.36\linewidth}l}\toprule
+\begin{center}\small\begin{tabular}{>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}p{.36\linewidth}>{\raggedright\arraybackslash}p{.2\linewidth}}\toprule
 Statement & Compared with & Relation\\\midrule
 The yield strength of S355 steel is 355\,MPa. & The yield strength of S355 steel is 0.355\,GPa. & \same\\
  & The yield strength of S355 steel is 480\,MPa. & \conflict\\
@@ -32,6 +34,11 @@ Lead is denser than iron. & Iron is less dense than lead. & \same\\
 Insulin lowers the level of glucose in the blood. & The level of glucose in the blood is lowered by insulin. & \same\\
 The upper bearing failed after 200 hours. & The lower bearing failed after 200 hours. & \new\ (another part)\\
 Acid was added to the water. & Water was added to the acid. & \new\ (roles exchanged)\\
-The glacier retreats every year. & The glacier advances every year. & \new\ (\emph{missed})\\
+The glacier retreats every year. & The glacier advances every year. & \conflict\\
+Bromine is a liquid at room temperature. & Bromine is a gas at room temperature. & \conflict\\
+The main component of natural gas is methane. & The main component of natural gas is ethane. & \conflict\\
+Natural gas contains methane. & Natural gas contains ethane. & \new, variant\\
+The bridge was designed by John Smith in 1931. & The bridge was designed by Peter Jones in 1931. & \new, variant\\
+Malaria is caused by a parasite. & Malaria is caused by a virus. & \new, variant (\emph{missed})\\
 Bacteria break down the oil. & The oil is broken down by bacteria. & \new\ (\emph{missed})\\\bottomrule
 \end{tabular}\end{center}

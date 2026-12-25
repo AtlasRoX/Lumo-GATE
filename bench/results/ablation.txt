@@ -1,9 +1,10 @@
-Lumo 0.1                     STEM (445): right 0.515 wrong 0.263 | revisions: seen 0.329 taken for agreement 0.291 false 0.0250
-all rules                    STEM (445): right 0.964 wrong 0.000 | revisions: seen 0.176 taken for agreement 0.099 false 0.0083
-without units                STEM (445): right 0.737 wrong 0.229 | revisions: seen 0.250 taken for agreement 0.061 false 0.0113
-without names and grades     STEM (445): right 0.944 wrong 0.020 | revisions: seen 0.176 taken for agreement 0.107 false 0.0087
-without negation             STEM (445): right 0.910 wrong 0.054 | revisions: seen 0.175 taken for agreement 0.100 false 0.0083
-without opposite words       STEM (445): right 0.856 wrong 0.000 | revisions: seen 0.172 taken for agreement 0.099 false 0.0080
-without word order           STEM (445): right 0.982 wrong 0.007 | revisions: seen 0.177 taken for agreement 0.102 false 0.0090
-without one sentence form    STEM (445): right 0.863 wrong 0.000 | revisions: seen 0.176 taken for agreement 0.099 false 0.0083
-without parts told apart     STEM (445): right 0.957 wrong 0.007 | revisions: seen 0.176 taken for agreement 0.099 false 0.0083
+Lumo 0.1                     STEM (565): right 0.506 wrong 0.242 | revisions: seen 0.329 taken for agreement 0.291 false 0.0250
+all rules                    STEM (565): right 0.954 wrong 0.000 | revisions: seen 0.178 taken for agreement 0.057 false 0.0080
+without units                STEM (565): right 0.752 wrong 0.202 | revisions: seen 0.251 taken for agreement 0.058 false 0.0113
+without names and grades     STEM (565): right 0.929 wrong 0.027 | revisions: seen 0.179 taken for agreement 0.065 false 0.0083
+without negation             STEM (565): right 0.904 wrong 0.050 | revisions: seen 0.178 taken for agreement 0.057 false 0.0080
+without opposite words       STEM (565): right 0.841 wrong 0.000 | revisions: seen 0.176 taken for agreement 0.057 false 0.0077
+without word order           STEM (565): right 0.966 wrong 0.011 | revisions: seen 0.179 taken for agreement 0.059 false 0.0090
+without one sentence form    STEM (565): right 0.858 wrong 0.000 | revisions: seen 0.178 taken for agreement 0.057 false 0.0080
+without parts told apart     STEM (565): right 0.952 wrong 0.002 | revisions: seen 0.179 taken for agreement 0.057 false 0.0080
+without exclusive words      STEM (565): right 0.927 wrong 0.000 | revisions: seen 0.178 taken for agreement 0.057 false 0.0080

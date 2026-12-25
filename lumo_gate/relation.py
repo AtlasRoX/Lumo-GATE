@@ -378,7 +378,7 @@ def variant_statements(a: Statement, b: Statement, overlap: float = VARIANT_OVER
 
     def said(s: Statement, only: frozenset[str], side: int) -> str:
         parts = [w for w in re.findall(r"[^\W\d_][\w'-]+", s.plain) if any(stem(x) in only for x in _TOKEN.findall(w))]
-        return " ".join(dict.fromkeys(parts + [p[side].text for p in values])) or ("not" if s.negated else "")
+        return " ".join(dict.fromkeys(parts + [(p[1] if side else p[0]).text for p in values])) or ("not" if s.negated else "")
 
     return said(a, only_a, 0), said(b, only_b, 1)
 

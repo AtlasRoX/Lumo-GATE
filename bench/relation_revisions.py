@@ -8,7 +8,7 @@ from collections import defaultdict
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 import lumo_v0
-from lumo_gate.relation import relate
+from lumo_gate.relation import relate, variant
 
 def pairs(split):
     cases, pages = defaultdict(lambda: defaultdict(dict)), defaultdict(dict)
@@ -29,9 +29,11 @@ def pairs(split):
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("--split", default="dev"); a.add_argument("--show", type=int, default=0); a = a.parse_args()
     t = time.time(); pos, neg = pairs(a.split); print(a.split, "contradicting", len(pos), "other", len(neg))
-    for name, fn in (("Lumo 0.1", lumo_v0.relate), ("Lumo 1.0", relate)):
+    for name, fn in (("Lumo 0.1", lumo_v0.relate), ("Lumo 1.1", relate)):
         p, n = [fn(*x) for x in pos], [fn(*x) for x in neg]
         print(f"{name}: seen {p.count('conflict')/len(p):.4f}  taken for agreement {p.count('same')/len(p):.4f} | false conflict {n.count('conflict')/len(n):.4f}")
+    p, n = (sum(relate(*x) != "conflict" and variant(*x) is not None for x in s) / len(s) for s in (pos, neg))
+    print(f"Lumo 1.1, named as almost equal: contradicting {p:.4f}, other {n:.4f}")
     print(round(time.time() - t, 1), "s")
     miss = [x for x in pos if relate(*x) == "same"][: a.show] + random.Random(3).sample([x for x in pos if relate(*x) == "new"], a.show) if a.show else []
     for x in miss: print(relate(*x), "|", x[0][:260], "||", x[1][:260])

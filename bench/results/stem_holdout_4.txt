@@ -28,11 +28,11 @@
    Lumo 0.1 | conflict -> new | The largest organ of the human body is the skin. | The largest organ of the human body is the liver.
    Lumo 0.1 | new -> same | Enzyme A activates enzyme B. | Enzyme B activates enzyme A.
 Lumo 0.1: right 31/60 = 0.517, wrong 11, abstained 18 | {'same fact': '7/20', 'contradiction': '5/20', 'other thing or condition': '19/20'}
-   Lumo 1.0 | same -> new | The telescope was launched in 1990. | In 1990, the telescope was launched.
-   Lumo 1.0 | same -> new | The tank must not hold more than 40 L. | The tank must hold at most 40 L.
-   Lumo 1.0 | same -> new | The pressure drop increases with the flow rate. | A higher flow rate increases the pressure drop.
-   Lumo 1.0 | conflict -> new | The most common isotope of carbon is carbon-12. | The most common isotope of carbon is carbon-13.
-   Lumo 1.0 | new -> conflict | The 2014 survey covered 120 lakes. | The 2019 survey covered 150 lakes.
-   Lumo 1.0 | new -> same | The beam is made of oak. | The beam is made of oak and steel.
-   Lumo 1.0 | new -> same | Enzyme A activates enzyme B. | Enzyme B activates enzyme A.
-Lumo 1.0: right 53/60 = 0.883, wrong 3, abstained 4 | {'same fact': '17/20', 'contradiction': '19/20', 'other thing or condition': '17/20'}
+   Lumo 1.1 | same -> new | The telescope was launched in 1990. | In 1990, the telescope was launched.
+   Lumo 1.1 | same -> new | The tank must not hold more than 40 L. | The tank must hold at most 40 L.
+   Lumo 1.1 | same -> new | The pressure drop increases with the flow rate. | A higher flow rate increases the pressure drop.
+   Lumo 1.1 | conflict -> new | The most common isotope of carbon is carbon-12. | The most common isotope of carbon is carbon-13.
+   Lumo 1.1 | new -> conflict | The 2014 survey covered 120 lakes. | The 2019 survey covered 150 lakes.
+   Lumo 1.1 | new -> same | The beam is made of oak. | The beam is made of oak and steel.
+   Lumo 1.1 | new -> same | Enzyme A activates enzyme B. | Enzyme B activates enzyme A.
+Lumo 1.1: right 53/60 = 0.883, wrong 3, abstained 4 | {'same fact': '17/20', 'contradiction': '19/20', 'other thing or condition': '17/20'}

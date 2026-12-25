@@ -1,0 +1,5 @@
+80 questions; 4 threads for the models
+Lumo 0.1               median      5 ms  mean      5 ms
+Lumo 1.0               median     63 ms  mean     71 ms
+MiniLM embeddings      median    847 ms  mean    990 ms
+MiniLM cross-encoder   median    834 ms  mean    913 ms

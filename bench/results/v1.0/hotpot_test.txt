@@ -1,0 +1,13 @@
+test budget 1000 random                     needed kept 0.190  all kept 0.029 [0.024,0.033]  answer present 0.369  chars 980
+test budget 1000 first sentences            needed kept 0.407  all kept 0.140 [0.129,0.148]  answer present 0.570  chars 979
+test budget 1000 Lumo 0.1                   needed kept 0.629  all kept 0.336 [0.324,0.349]  answer present 0.685  chars 962
+test budget 1000 stems only                 needed kept 0.666  all kept 0.385 [0.374,0.401]  answer present 0.712  chars 969
+test budget 1000 stems + titles             needed kept 0.700  all kept 0.426 [0.414,0.442]  answer present 0.721  chars 974
+test budget 1000 Lumo 1.0                   needed kept 0.807  all kept 0.616 [0.603,0.629]  answer present 0.836  chars 974
+test budget 2000 random                     needed kept 0.375  all kept 0.120 [0.111,0.128]  answer present 0.562  chars 1971
+test budget 2000 first sentences            needed kept 0.678  all kept 0.406 [0.393,0.420]  answer present 0.807  chars 1970
+test budget 2000 Lumo 0.1                   needed kept 0.767  all kept 0.535 [0.522,0.549]  answer present 0.812  chars 1927
+test budget 2000 stems only                 needed kept 0.797  all kept 0.585 [0.573,0.599]  answer present 0.840  chars 1942
+test budget 2000 stems + titles             needed kept 0.832  all kept 0.644 [0.632,0.657]  answer present 0.848  chars 1957
+test budget 2000 Lumo 1.0                   needed kept 0.896  all kept 0.775 [0.766,0.786]  answer present 0.917  chars 1958
+5405 questions 862 s

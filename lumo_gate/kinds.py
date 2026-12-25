@@ -94,7 +94,7 @@ def predicate(text: str, word: str) -> bool:
     """Whether the sentence says this word (a stem) of its subject: "X is a (soft) solid at ..."."""
     m = re.search(r"\b(?:is|are|was|were|remains?|becomes?)\s(?:an?\s|the\s)?(?:(?!not\b)[\w-]+\s){0,2}?([\w-]+)(?=(?:\s(?:rock|crystal|material|metal|quantity|reaction|process|infection|"
                   r"disease|cell|structure|lattice|system))?(?:\s(?:at|in|under|above|below|when|with|on|by|and|or|of|for)\b|\W*$|,))", text, re.I)
-    return bool(m) and stem(m.group(1)) == word and not re.match(r"\W*(?:and|or)\b", text[m.end():], re.I)
+    return m is not None and stem(m.group(1)) == word and not re.match(r"\W*(?:and|or)\b", text[m.end():], re.I)
 
 
 def excluded_predicates(a: str, b: str) -> bool:

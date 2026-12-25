@@ -1,0 +1,4 @@
+test contradicting 9583 other 28749
+Lumo 0.1: seen 0.3059  taken for agreement 0.3001 | false conflict 0.0260
+Lumo 1.0: seen 0.1845  taken for agreement 0.0699 | false conflict 0.0115
+39.5 s

@@ -1,0 +1,10 @@
+test n=500 budget 1000 MiniLM embeddings      needed kept 0.695  all kept 0.416 [0.368,0.468]  answer present 0.658
+test n=500 budget 1000 MiniLM cross-encoder   needed kept 0.780  all kept 0.536 [0.488,0.576]  answer present 0.756
+test n=500 budget 1000 Lumo 0.1               needed kept 0.601  all kept 0.292 [0.256,0.330]  answer present 0.672
+test n=500 budget 1000 Lumo 1.0               needed kept 0.810  all kept 0.616 [0.574,0.660]  answer present 0.854
+test n=500 budget 2000 MiniLM embeddings      needed kept 0.810  all kept 0.606 [0.560,0.650]  answer present 0.780
+test n=500 budget 2000 MiniLM cross-encoder   needed kept 0.867  all kept 0.710 [0.672,0.746]  answer present 0.854
+test n=500 budget 2000 Lumo 0.1               needed kept 0.750  all kept 0.504 [0.458,0.544]  answer present 0.804
+test n=500 budget 2000 Lumo 1.0               needed kept 0.903  all kept 0.790 [0.760,0.826]  answer present 0.932
+{'MiniLM embeddings': '905 ms per question', 'MiniLM cross-encoder': '878 ms per question'}
+980 s

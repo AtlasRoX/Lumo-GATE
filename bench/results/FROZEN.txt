@@ -1,1 +1,2 @@
 81c088e feat: comparatives, irregular verbs and numbered parts; final freeze of the rules of 1.0
+7b64019 fix: editions, added parts and lettered names; final freeze of the rules of 1.1

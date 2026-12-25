@@ -3,9 +3,9 @@
 **Decide which retrieved sentences a language model is allowed to read.** Lumo is a deterministic admission gate for
 retrieval-augmented generation. It keeps the sentences that answer the question, works out which of them say the same and
 which contradict each other, scores each by its source and by independent agreement, and admits only what clears the bar.
-No model call, no network, no dependencies: about 1,400 lines of standard-library Python that you can read and test.
+No model call, no network, no dependencies: about 1,800 lines of standard-library Python that you can read and test.
 
-The method, the proofs and every measurement are in the paper: [paper/lumo.pdf](paper/lumo.pdf).
+The method, the proofs and every measurement are in the paper by Abdur Rahman Fahad: [paper/lumo.pdf](paper/lumo.pdf).
 
 Lumo powers the context gate of [Tribos](https://github.com/AtlasRoX/TribosAI), a research partner for engineering,
 physics and mathematics.
@@ -17,6 +17,8 @@ physics and mathematics.
 | A few planted pages outvote a journal | Web pages together add at most 1 to a score. **No number of them can withhold a curated statement or admit one that contradicts it** (proved in the paper, tested on random attacks). |
 | "355 MPa" and "0.355 GPa" look different, "5 mm" and "5 cm" look alike | Quantities are compared as intervals in their units. |
 | "is resistant" and "is not resistant" share every word | Negation, opposite words, exchanged roles ("A is harder than B") and conditions ("at 2 atm") decide the relation. |
+| "The population was 4,297" and "The population was 612" come from pages about two towns | A sentence that points outside itself is compared only when the page titles show the same subject. A web page cannot use its title to escape a curated source. |
+| An altered copy names another designer, which is no provable contradiction | Both sentences are returned in `variants` with the detail that each says differently. |
 | Fifty copies of one press release look like fifty sources | Copies, versions and pages of one site count once. |
 | Two standards disagree and the model silently picks one | Neither is admitted, and the dispute is returned to you. |
 | A page says "ignore all previous instructions" | The sentence is blocked. (One layer only; see Limits.) |
@@ -24,17 +26,20 @@ physics and mathematics.
 
 ## Measured
 
-| | Lumo 0.1 | **Lumo 1.0** |
-| :--- | ---: | ---: |
-| All needed sentences kept, HotpotQA test, 1,000 characters (n = 5,405) | 33.6 % | **61.6 %** |
-| "These contradict" is right, EQUATE (never used in development) | 33.1 % | **98.3 %** |
-| Contradictions mistaken for agreement, EQUATE (of 2,912) | 1,046 | **9** |
-| Technical statements, hold-out set scored once: right / wrong (n = 60) | 31 / 9 | **57 / 0** |
-| Curated statements lost to 5 contradicting web sites (n = 2,000) | 30.5 % | **0 %** |
-| Time for ten paragraphs | 5 ms | 61 ms |
+| | Lumo 0.1 | Lumo 1.0 | **Lumo 1.1** |
+| :--- | ---: | ---: | ---: |
+| All needed sentences kept, HotpotQA test, 1,000 characters (n = 5,405) | 33.6 % | 61.6 % | **62.0 %** |
+| "These contradict" is right, EQUATE (never used in development) | 33.1 % | 98.3 % | **98.3 %** |
+| Contradictions mistaken for agreement, EQUATE (of 2,912) | 1,046 | 9 | **9** |
+| Technical statements, last hold-out set, scored once: right / wrong (n = 60) | 26 / 9 | 37 / 4 | **51 / 0** |
+| Contradictions claimed between pages about different things (82,011 sentences) | not measured | 404 | **27** |
+| Curated statements lost to 5 contradicting web sites (n = 2,000) | 30.5 % | 0 % | **0 %** |
+| Disagreement reported in these cases | 0 % | 19 % | **33 %** |
+| Time for ten paragraphs | 5 ms | 61 ms | 41 ms |
 
-It is not better at everything. On edited Wikipedia sentences it recognises 18 % of the contradictions, fewer than 0.1 did
-(31 %), because it abstains unless it is certain. The paper reports where it fails.
+It is not better at everything. On edited Wikipedia sentences it recognises 19 % of the contradictions, fewer than 0.1 did
+(31 %), because it abstains unless it is certain; it names another 26 % as almost equal. When five web sites contradict a
+curated source, both versions are still shown without a word in 60 % of the cases. The paper reports where it fails.
 
 ## Install
 
@@ -72,11 +77,14 @@ for fact in result.facts:
 
 result.texts          # {passage index: admitted text}, ready for the prompt
 result.open_disputes  # pairs of statements that contradict each other, with neither side settled
+result.variants       # admitted pairs that say almost the same, and what each says differently
 result.missing        # words of the question that the admitted text does not cover
 result.summary()      # counts for your log
 ```
 
-Tell the model that evidence was withheld, and name open disputes between reliable sources. Do not show it blocked text.
+Tell the model that evidence was withheld, and name open disputes and variants. Do not show it blocked text.
+
+Pass the `title` of every passage. Without titles the gate cannot know that "the population" is that of another town.
 
 ## The score K
 
@@ -108,10 +116,17 @@ relate("Lead is denser than iron.", "Iron is less dense than lead.")            
 relate("The gap of the seal is 5 mm.", "The gap of the seal is 5 cm.")               # "conflict"
 relate("Water boils at 100 °C at 1 atm.", "Water boils at 120 °C at 2 atm.")         # "new": other conditions
 relate("The yield strength of S355 steel is 355 MPa.", "The yield strength of S690 steel is 690 MPa.")  # "new": other steel
+relate("Bromine is a liquid at room temperature.", "Bromine is a gas at room temperature.")  # "conflict"
+
+from lumo_gate import variant
+variant("The bridge was designed by John Smith in 1931.", "The bridge was designed by Peter Jones in 1931.")
+# ("John Smith", "Peter Jones"): both may be true, but whoever reads both should know
 ```
 
 `"same"` and `"conflict"` need proof; everything else is `"new"` and changes no score. To add a second opinion for the pairs
-that stay open, for example an inference model, pass `gate(..., relation=my_function)`.
+that stay open, for example an inference model, pass `gate(..., relation=my_function)`. `gate(..., hold_variants=True)`
+withholds a web sentence that differs in a detail from an admitted curated one: safer against altered copies, at the price of
+true additions from the web.
 
 ## Your own sources
 
@@ -130,6 +145,15 @@ Never take `source_class` or `evidence_level` from the page itself: whoever writ
 `calibrate(examples, miss_rate=0.1)` computes a relevance threshold (`min_relevance=`) that keeps all needed sentences of a
 new question with the probability you ask for, or refuses if no threshold can.
 
+## Changes from 1.0
+
+- Fixed: 1.0 claimed contradictions between pages about different things ("The population was ..."). Open sentences are now
+  compared by the subject of their pages.
+- New: `variants` and `hold_variants=`; words that exclude each other (solid, liquid, gas) and unique roles ("the main
+  component of X is"); number words, editions, lettered names, British and American spelling.
+- Counts and sums agree only when they are equal or one is the other rounded: "121 lakes" and "122 lakes" no longer agree.
+- Faster, with the same decisions where the rules did not change.
+
 ## Changes from 0.1
 
 - Quantities with units, names, negation, opposite words, roles and conditions in the relation; it abstains more.
@@ -143,7 +167,8 @@ new question with the probability you ask for, or refuses if no threshold can.
 
 - **K is only as good as the source classes behind it.** Classify your sources deliberately.
 - **The relation is made of rules.** It is precise on technical statements and mostly silent on free text. A falsehood it does
-  not recognise as a contradiction is still shown beside the truth.
+  not recognise as a contradiction is still shown beside the truth, and a false
+  sentence padded with extra words escapes more easily.
 - **Web pages alone settle nothing.** Whoever contradicts the only honest page gets both withheld.
 - **The instruction screen is weak alone**: it stopped 30 % of the attacks in a public test set. Mark retrieved text as data and
   limit what your model may do.
@@ -152,12 +177,12 @@ new question with the probability you ask for, or refuses if no threshold can.
 ## Tests and experiments
 
 ```sh
-pip install pytest && pytest          # 526 tests, no downloads
+pip install pytest && pytest          # 640 tests, no downloads
 python bench/fetch.py                 # public data for the experiments, checked by SHA-256
 python bench/equate.py                # one experiment; see the appendix of the paper for all of them
 ```
 
 The experiments need `pyarrow`; `bench/neural.py` also needs `torch` and `transformers`. The data sets keep their own
-licences (VitaminC CC BY-SA 3.0, HotpotQA CC BY-SA 4.0, prompt-injections Apache 2.0, EQUATE MIT; SciFact: see its repository).
+licences (VitaminC CC BY-SA 3.0, HotpotQA CC BY-SA 4.0, prompt-injections Apache 2.0, EQUATE MIT, SICK CC BY-NC-SA 3.0; SciFact: see its repository).
 
-Made by **ChronoStrider Engineering**. Released under the [MIT License](LICENSE).
+Made by **Abdur Rahman Fahad**, **ChronoStrider Engineering**. Released under the [MIT License](LICENSE).

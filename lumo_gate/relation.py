@@ -48,8 +48,8 @@ deterministic stochastic|lossless lossy|attenuate amplify|beneficial harmful|cau
 boost lower|promote suppress|alleviate aggravate|benign malignant|dominant recessive|vertical horizontal|parallel perpendicular|even odd|
 natural artificial|natural synthetic|static dynamic|constant variable|simple complex|cheap expensive|cheaper costlier|melt solidify|
 evaporate condense|freeze melt|freeze thaw|oxidizing reducing|excite relax|tighten loosen|lengthen shorten|widen narrow|speed slow|front rear|
-top bottom|always never|gain attenuate|preserve destroy|retain lose|survive die|alive dead|new old|newer older|young old|younger older|near far|
-nearer farther|closer farther|pass fail|passed failed|approve reject|enable disable|enable prevent|connect disconnect|attach detach"""
+top bottom|gain attenuate|preserve destroy|retain lose|survive die|alive dead|new old|newer older|young old|younger older|near far|
+nearer farther|closer farther|pass fail|passed failed|approve reject|stable radioactive|enable disable|enable prevent|connect disconnect|attach detach"""
 _OPPOSITE: dict[str, frozenset[str]] = {}
 for _pair in _OPPOSITES.replace("\n", "").split("|"):
     _a, _b = (stem(w) for w in _pair.split())
@@ -63,8 +63,9 @@ _KEEP = frozenset({"over", "under", "above", "below", "before", "after", "up", "
 _LIGHT = frozenset(stem(w) for w in (
     "reach reaches equal equals measure measured report reported value values about approximately approx around nearly almost roughly found "
     "typical typically generally usually commonly estimated observed determined given known called said stated according recorded total "
-    "just only also even still already however moreover therefore thus indeed fact currently now recently officially overall exactly "
-    "worldwide respectively further very quite both each some any many several various per least").split())
+    "just only also even still already however moreover therefore thus indeed fact now recently officially overall exactly "
+    "worldwide respectively further very quite both each some any many several various per least stay stays stayed lie lies amount amounts").split())
+_COMPARATIVE = re.compile(r"\b(?<!more )(?<!less )(?<!fewer )(?!other|rather|either|neither|whether|great|few|bett)([a-z]{3,}?)er (?=than\b)", re.I)
 
 
 # ------------------------------------------------------------------------------------------------- one word order
@@ -76,7 +77,7 @@ _FRONTED = re.compile(rf"^\W*((?:{_PREPOSITION})\s(?:[^,]{{2,80}}?(?=,\s)|(?:the
 _PASSIVE = re.compile(r"^(.+?)\s(?:is|are|was|were|be|been|being)\s((?:not\s|never\s|also\s|\w+ly\s)*)(\w+(?:ed|en|wn|un|ung|ught|pt|lt|nt|de|ut|ld|ne))\s"
                       rf"((?:(?!by\b)[\w-]+\s){{0,6}}?)(?:by\s+)+((?:(?!(?:{_PREPOSITION}|and|or|but|that|which)\b)[\w-]+\s*)+)(.*)$", re.I)
 _WITH = re.compile(rf"^(.+?)\s(\w+)\swith\s(?:an?\s|the\s)?(?:increasing\s|increased\s|higher\s)?((?:(?!(?:{_PREPOSITION}|and|or|but|that|which)\b)[\w-]+\s*)+)(.*)$", re.I)
-_HAS = re.compile(r"^(.+?)\s(?:has|have|had|shows?|showed|exhibits?|exhibited)\s(?:an?|the)\s((?:[\w-]+\s){0,5}?[\w-]+)\sof\b(.*)$", re.I)
+_HAS = re.compile(r"^(.+?)\s(?:has|have|had|shows?|showed|exhibits?|exhibited)\s(?:an?|the)\s((?:[\w'-]+\s){0,5}?[\w-]+)\sof\b(.*)$", re.I)
 _OF = re.compile(r"\b([\w-]+) of (?:the |an? )?([\w-]+)\b", re.I)
 
 
@@ -134,12 +135,19 @@ class Statement:
 _TOKEN = re.compile(r"[a-zA-Z][a-zA-Z]+")
 
 
+def _positive(comparative: str) -> str:
+    """"bigg" -> "big", "dens" -> "dense"."""
+    word = re.sub(r"([bdgmnpt])\1$", r"\1", comparative)
+    return word + "e" if word.endswith(("s", "g", "c", "v")) and word not in ("big", "long", "young", "strong") else word
+
+
 @lru_cache(maxsize=8192)
 def analyse(sentence: str) -> Statement:
     quantities, ids, rest = read(sentence)
     negated = len(_NEGATION.findall(rest)) % 2 == 1
-    rest = _in_order(re.sub(r"\b(?:cannot|unable|fail(?:s|ed)? to|lack(?:s|ed|ing)?|non-)", " ", rest, flags=re.I))
-    kept = [stem(w) for w in _TOKEN.findall(rest) if w.lower() not in STOP or w.lower() in _KEEP]
+    rest = re.sub(r"\b(?:cannot|never|neither|nor|none|currently|unable|fail(?:s|ed)? to|lack(?:s|ed|ing)?|non-)", " ", rest, flags=re.I)
+    rest = _in_order(_COMPARATIVE.sub(lambda m: "more " + _positive(m.group(1)) + " ", rest))
+    kept = [stem(w) for w in _TOKEN.findall(rest) if (w.lower() not in STOP or w.lower() in _KEEP) and w.lower() != "without"]
     than = None
     parts = re.split(r"\bthan\b" if re.search(r"\bthan\b", rest, re.I) else r"\b(?:before|after)\b", rest, maxsplit=1, flags=re.I)
     if len(parts) == 2:
@@ -222,8 +230,8 @@ def relate_statements(a: Statement, b: Statement, same_overlap: float = SAME_OVE
     near = any(p[2] == "near" for p in pairs)
     opposite = (a.negated != b.negated) != (turns % 2 == 1)
     if a.than and b.than and overlap >= conflict_overlap:
-        swapped = (a.than[0] - a.than[1]) & (b.than[1] - b.than[0]) - _DIRECTIONAL
-        back = (a.than[1] - a.than[0]) & (b.than[0] - b.than[1]) - _DIRECTIONAL
+        swapped = (a.than[0] - a.than[1]) & (b.than[1] - b.than[0])
+        back = (a.than[1] - a.than[0]) & (b.than[0] - b.than[1])
         if swapped and back:  # "A is harder than B" / "B is harder than A" / "B is softer than A"
             return "new" if differ or left_a or left_b or near else "same" if opposite else "conflict"
     if not _ordered(a.words, b.words, shared, turned):

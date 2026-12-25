@@ -265,6 +265,10 @@ def read(sentence: str) -> tuple[list[Quantity], frozenset[str], str]:
         if (m.group(1) or "").lower() == "second" and re.search(r"(?:\bper|\d|/)\s?$", m.string[max(0, m.start() - 8):m.start()]):
             return m.group(0)  # the unit: "metres per second squared"
         v = float(_ORDINALS[m.group(1).lower()] if m.group(1) else m.group(2))
+        if re.search(r"(?:^|\b(?:the|its|their|this)\s)$", m.string[: m.start()], re.I) and not re.search(
+                r"\b(?:is|are|was|were|be|been|becomes?|became|remains?|as|ranked|finished|placed)\s(?:\w+\s)?(?:the|its|their|this)\s$", m.string[: m.start()], re.I):
+            names.append(f"#{int(v)}")  # "the second resistor" is another resistor than the first
+            return " "
         out.append(Quantity(v, v, "ordinal", text=m.group(0)))
         return " "
 

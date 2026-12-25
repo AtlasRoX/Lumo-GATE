@@ -48,7 +48,13 @@ _IRREGULAR = {"melts": "melt", "molten": "melt", "froze": "freez", "frozen": "fr
               "found": "find", "gave": "giv", "given": "giv", "led": "lead", "made": "mak", "began": "begin", "begun": "begin",
               "held": "hold", "met": "meet", "kept": "keep", "lost": "los", "written": "writ", "wrote": "writ", "won": "win", "died": "die", "dies": "die",
               "aluminum": "aluminium", "children": "child", "men": "man", "women": "woman", "data": "data", "analyses": "analysi",
-              "axes": "axi", "indices": "index", "vertices": "vertex"}
+              "driven": "driv", "drove": "driv", "broke": "break", "broken": "break", "built": "build", "sent": "send", "took": "tak", "taken": "tak",
+              "went": "go", "gone": "go", "chose": "choos", "chosen": "choos", "spun": "spin", "wound": "wind", "bent": "bend", "burnt": "burn",
+              "drew": "draw", "drawn": "draw", "flew": "fly", "flown": "fly", "sank": "sink", "sunk": "sink", "shrank": "shrink",
+              "shrunk": "shrink", "threw": "throw", "thrown": "throw", "spent": "spend", "bound": "bind", "struck": "strik", "caught": "catch",
+              "taught": "teach", "brought": "bring", "bought": "buy", "sold": "sell", "told": "tell", "ran": "run", "ate": "eat",
+              "eaten": "eat", "known": "know", "knew": "know", "came": "com", "became": "becom", "fed": "feed", "shone": "shin", "stuck": "stick",
+              "torn": "tear", "tore": "tear", "worn": "wear", "wore": "wear", "axes": "axi", "indices": "index", "vertices": "vertex"}
 
 
 def stem(word: str) -> str:

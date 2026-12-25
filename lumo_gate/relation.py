@@ -20,7 +20,7 @@ from .text import STOP, stem
 SAME_OVERLAP = 0.7
 CONFLICT_OVERLAP = 0.8
 MAX_EXTRA = 2  # content words one sentence may have on top of the other's before a disagreement is no longer certain
-ORDER_AGREEMENT = 0.8
+LONG_ENOUGH = 6  # shared words from which one of them may stand elsewhere in the sentence
 
 _NEGATION = re.compile(r"\b(?:not(?! only)|never|cannot|neither|nor|without|none|no(?= [a-z]))\b|n't\b|n 't\b|\bfail(?:s|ed)? to\b|"
                        r"\b(?:unable|failure) to\b|\black(?:s|ed|ing)?\b|\bnon-(?=[a-z])", re.I)
@@ -40,13 +40,23 @@ true false|correct incorrect|right wrong|left right|north south|east west|northe
 success failure|successful unsuccessful|present absent|presence absence|open closed|open close|start end|begin end|import export|rich poor|thick thin|
 thicker thinner|heavy light|heavier lighter|long short|longer shorter|wide narrow|wider narrower|deep shallow|deeper shallower|dense sparse|
 up down|upper lower|inner outer|internal external|include exclude|same different|similar different|active inactive|resistant susceptible|
-upstream downstream|oxidize reduce|oxidation reduction|acidic basic|acidic alkaline|anode cathode|compression tension|compressive tensile"""
+upstream downstream|oxidize reduce|oxidation reduction|acidic basic|acidic alkaline|anode cathode|compression tension|compressive tensile|
+lead lag|transparent opaque|sensitive resistant|improve impair|enhance impair|strengthen impair|hydrophilic hydrophobic|aerobic anaerobic|
+concave convex|dissolve precipitate|charge discharge|converge diverge|convergent divergent|finite infinite|organic inorganic|polar nonpolar|
+rigid flexible|hard soft|harder softer|hardest softest|hardness softness|rough smooth|wet dry|full empty|inside outside|clockwise counterclockwise|
+deterministic stochastic|lossless lossy|attenuate amplify|beneficial harmful|cause prevent|promote prevent|delay accelerate|boost reduce|
+boost lower|promote suppress|alleviate aggravate|benign malignant|dominant recessive|vertical horizontal|parallel perpendicular|even odd|
+natural artificial|natural synthetic|static dynamic|constant variable|simple complex|cheap expensive|cheaper costlier|melt solidify|
+evaporate condense|freeze melt|freeze thaw|oxidizing reducing|excite relax|tighten loosen|lengthen shorten|widen narrow|speed slow|front rear|
+top bottom|always never|gain attenuate|preserve destroy|retain lose|survive die|alive dead|new old|newer older|young old|younger older|near far|
+nearer farther|closer farther|pass fail|passed failed|approve reject|enable disable|enable prevent|connect disconnect|attach detach"""
 _OPPOSITE: dict[str, frozenset[str]] = {}
 for _pair in _OPPOSITES.replace("\n", "").split("|"):
     _a, _b = (stem(w) for w in _pair.split())
     _OPPOSITE[_a] = _OPPOSITE.get(_a, frozenset()) | {_b}
     _OPPOSITE[_b] = _OPPOSITE.get(_b, frozenset()) | {_a}
 _DIRECTIONAL = frozenset(_OPPOSITE)
+_NOT_REVERSED = frozenset(stem(w) for w in "flammable valuable different habitable famous".split())  # "inflammable" is flammable
 # Common words that carry a direction or a comparison and must not be dropped with the other stop words.
 _KEEP = frozenset({"over", "under", "above", "below", "before", "after", "up", "down", "more", "most"})
 # Words that report a value or hedge it, and say nothing about what the statement is about.
@@ -55,6 +65,56 @@ _LIGHT = frozenset(stem(w) for w in (
     "typical typically generally usually commonly estimated observed determined given known called said stated according recorded total "
     "just only also even still already however moreover therefore thus indeed fact currently now recently officially overall exactly "
     "worldwide respectively further very quite both each some any many several various per least").split())
+
+
+# ------------------------------------------------------------------------------------------------- one word order
+# A sentence is brought into one order before its words are compared, so that "same" can insist on the order: who acts on
+# whom is said by nothing else ("A dissolves B" / "B dissolves A").
+_PREPOSITION = r"at|in|on|under|above|below|for|with|without|during|after|before|when|while|within|near|across|through|between|from|to|into|as|since"
+_FRONTED = re.compile(rf"^\W*((?:{_PREPOSITION})\s(?:[^,]{{2,80}}?(?=,\s)|(?:the\s|an?\s|this\s)?(?:(?!the\b|an?\b|this\b)[\w-]+\s){{1,4}}?(?=(?:the|an?|this)\s)))"
+                      r",?\s*(.+?)[\s.]*$", re.I)
+_PASSIVE = re.compile(r"^(.+?)\s(?:is|are|was|were|be|been|being)\s((?:not\s|never\s|also\s|\w+ly\s)*)(\w+(?:ed|en|wn|un|ung|ught|pt|lt|nt|de|ut|ld|ne))\s"
+                      rf"((?:(?!by\b)[\w-]+\s){{0,6}}?)(?:by\s+)+((?:(?!(?:{_PREPOSITION}|and|or|but|that|which)\b)[\w-]+\s*)+)(.*)$", re.I)
+_WITH = re.compile(rf"^(.+?)\s(\w+)\swith\s(?:an?\s|the\s)?(?:increasing\s|increased\s|higher\s)?((?:(?!(?:{_PREPOSITION}|and|or|but|that|which)\b)[\w-]+\s*)+)(.*)$", re.I)
+_HAS = re.compile(r"^(.+?)\s(?:has|have|had|shows?|showed|exhibits?|exhibited)\s(?:an?|the)\s((?:[\w-]+\s){0,5}?[\w-]+)\sof\b(.*)$", re.I)
+_OF = re.compile(r"\b([\w-]+) of (?:the |an? )?([\w-]+)\b", re.I)
+
+
+def _in_order(text: str) -> str:
+    """The active form with its adverbials last: "In air the blade is attacked by oxygen" -> "oxygen attacked the blade in air"."""
+    text = " ".join(text.split())
+    if m := _FRONTED.match(text):
+        text = f"{m.group(2)} {m.group(1)}"
+    if m := _PASSIVE.match(text):
+        text = f"{m.group(5)} {m.group(2)} {m.group(3)} {m.group(1)} {m.group(4)} {m.group(6)}"
+    elif (m := _WITH.match(text)) and stem(m.group(2)) in _DIRECTIONAL:  # "Y increases with X" -> "X increases Y"
+        text = f"{m.group(3)} {m.group(2)} {m.group(1)} {m.group(4)}"
+    if m := _HAS.match(text):  # "diamond has a refractive index of" -> "the refractive index of diamond is"
+        text = f"{m.group(2)} of {m.group(1)} is {m.group(3)}"
+    return _OF.sub(r"\2 \1", text)  # "the rate of the reaction" -> "the reaction rate"
+
+
+_DETERMINER = frozenset("the a an this that these those its their each every some any both all".split())
+_GOVERNOR = frozenset("is are was were be been being has have had show shows showed exhibit exhibits exhibited remain remains remained become "
+                      "becomes became with of give gives gave".split())
+
+
+def _attributes(text: str) -> frozenset[str]:
+    """Words of direction that tell which thing is meant ("the upper bearing failed") and not what is said of it ("has a
+    high strength"): with the opposite word the sentence is about another thing."""
+    words = [w.lower() for w in re.findall(r"[a-zA-Z][\w-]*", text)]
+    out = set()
+    for i, w in enumerate(words[:-1]):
+        if stem(w) not in _DIRECTIONAL or w.endswith(("ed", "ing")) or words[i + 1] in STOP:
+            continue
+        before = words[i - 1] if i else ""
+        if not before or before in _DETERMINER and not (i > 1 and words[i - 2] in _GOVERNOR):
+            out.add(stem(w))
+    return frozenset(out)
+
+# A sentence with one of these words does not say what it says without it.
+_QUALIFIERS = frozenset(stem(w) for w in "wrongly falsely incorrectly mistakenly erroneously rarely seldom hardly barely partly partially sometimes "
+                        "allegedly supposedly purportedly reportedly formerly once almost if unless except only possibly perhaps maybe".split())
 
 
 @dataclass(frozen=True)
@@ -67,7 +127,8 @@ class Statement:
     quantities: tuple[Quantity, ...]
     negated: bool
     unsettled: bool
-    than: tuple[frozenset[str], frozenset[str]] | None
+    than: tuple[frozenset[str], frozenset[str]] | None  # the two sides of "than", "before" or "after"
+    attributes: frozenset[str]
 
 
 _TOKEN = re.compile(r"[a-zA-Z][a-zA-Z]+")
@@ -77,14 +138,14 @@ _TOKEN = re.compile(r"[a-zA-Z][a-zA-Z]+")
 def analyse(sentence: str) -> Statement:
     quantities, ids, rest = read(sentence)
     negated = len(_NEGATION.findall(rest)) % 2 == 1
-    rest = re.sub(r"\b(?:cannot|unable|fail(?:s|ed)?|lack(?:s|ed|ing)?|non-)", " ", rest, flags=re.I)
+    rest = _in_order(re.sub(r"\b(?:cannot|unable|fail(?:s|ed)? to|lack(?:s|ed|ing)?|non-)", " ", rest, flags=re.I))
     kept = [stem(w) for w in _TOKEN.findall(rest) if w.lower() not in STOP or w.lower() in _KEEP]
     than = None
-    parts = re.split(r"\bthan\b", rest, maxsplit=1, flags=re.I)
-    if len(parts) == 2 and not re.match(r"\s*$", parts[1]):
+    parts = re.split(r"\bthan\b" if re.search(r"\bthan\b", rest, re.I) else r"\b(?:before|after)\b", rest, maxsplit=1, flags=re.I)
+    if len(parts) == 2:
         a, b = (frozenset(stem(w) for w in _TOKEN.findall(p) if w.lower() not in STOP) for p in parts)
-        than = (a, b)
-    return Statement(tuple(kept), frozenset(kept), ids, tuple(quantities), negated, bool(_UNSETTLED.search(sentence)), than)
+        than = (a, b) if a and b else None
+    return Statement(tuple(kept), frozenset(kept), ids, tuple(quantities), negated, bool(_UNSETTLED.search(sentence)), than, _attributes(rest))
 
 
 def _pairs(a: tuple[Quantity, ...], b: tuple[Quantity, ...]) -> tuple[list[tuple[Quantity, Quantity, str]], list[Quantity], list[Quantity]]:
@@ -102,24 +163,30 @@ def _pairs(a: tuple[Quantity, ...], b: tuple[Quantity, ...]) -> tuple[list[tuple
     return out, left, right
 
 
-def _order(a: tuple[str, ...], b: tuple[str, ...], shared: frozenset[str]) -> float:
-    """How far the shared words come in the same order: the longest common subsequence over their number, wherever the
-    sentence starts ("at 300 K the film conducts" / "the film conducts at 300 K")."""
-    x, y = [w for w in a if w in shared], [w for w in b if w in shared]
-    if not x or not y:
-        return 1.0
-    best = 0
-    for start in range(min(len(y), 24)):
-        turned = y[start:] + y[:start]
-        row = [0] * (len(y) + 1)
-        for w in x:
-            prev = 0
-            for j, v in enumerate(turned, 1):
-                prev, row[j] = row[j], prev + 1 if w == v else max(row[j], row[j - 1])
-        best = max(best, row[-1])
-        if best == min(len(x), len(y)):
-            break
-    return best / min(len(x), len(y))
+def _reversed(a: str, b: str) -> bool:
+    """"stable" / "unstable", "polar" / "nonpolar"."""
+    short, long = sorted((a, b), key=len)
+    return len(short) >= 4 and short not in _NOT_REVERSED and long in ("un" + short, "non" + short, "dis" + short)
+
+
+def _ordered(a: tuple[str, ...], b: tuple[str, ...], shared: frozenset[str], turned: dict[str, str]) -> bool:
+    """The shared words come in the same order. In a long sentence one of them may stand elsewhere, though not trade
+    places with its neighbour ("from copper to iron" / "from iron to copper")."""
+    x = [w for w in a if w in shared or w in turned]
+    y = [w for w in (next((k for k, v in turned.items() if v == w), w) if w not in shared else w for w in b) if w in shared or w in turned]
+    if x == y:
+        return True
+    if min(len(x), len(y)) < LONG_ENOUGH:
+        return False
+    row = [0] * (len(y) + 1)
+    for w in x:
+        prev = 0
+        for j, v in enumerate(y, 1):
+            prev, row[j] = row[j], prev + 1 if w == v else max(row[j], row[j - 1])
+    if row[-1] < min(len(x), len(y)) - 1:
+        return False
+    k = next(k for k, (v, w) in enumerate(zip(x, y)) if v != w) if x[: len(y)] != y[: len(x)] else 0
+    return not (x[k + 1:k + 2] == y[k:k + 1] and y[k + 1:k + 2] == x[k:k + 1])
 
 
 def relate_statements(a: Statement, b: Statement, same_overlap: float = SAME_OVERLAP, conflict_overlap: float = CONFLICT_OVERLAP,
@@ -133,11 +200,15 @@ def relate_statements(a: Statement, b: Statement, same_overlap: float = SAME_OVE
     only_a |= {w for w in a.content & _DIRECTIONAL if a.words.count(w) > b.words.count(w)}
     only_b |= {w for w in b.content & _DIRECTIONAL if b.words.count(w) > a.words.count(w)}
     # Opposite words cancel against each other; each pair turns the meaning around once.
-    turns = 0
-    for w in sorted(only_a & _DIRECTIONAL):
-        if match := min(only_b & _OPPOSITE[w], default=None):
-            turns += 1
+    turned: dict[str, str] = {}
+    for w in sorted(only_a) if only_b else ():
+        match = min(only_b & _OPPOSITE.get(w, frozenset()), default=None) or next((v for v in sorted(only_b) if _reversed(w, v)), None)
+        if match:
+            if w in a.attributes and match in b.attributes:
+                return "new"  # the upper bearing, the lower bearing
+            turned[w] = match
             only_a, only_b = only_a - {w}, only_b - {match}
+    turns = len(turned)
     shared = (a.content & b.content) - _LIGHT
     base = len(shared) + turns
     if base < 2 and not (base and (a.ids & b.ids)):
@@ -150,11 +221,13 @@ def relate_statements(a: Statement, b: Statement, same_overlap: float = SAME_OVE
     differ = [p for p in pairs if p[2] == "differ"]
     near = any(p[2] == "near" for p in pairs)
     opposite = (a.negated != b.negated) != (turns % 2 == 1)
-    if a.than and b.than and not turns and overlap >= conflict_overlap:
+    if a.than and b.than and overlap >= conflict_overlap:
         swapped = (a.than[0] - a.than[1]) & (b.than[1] - b.than[0]) - _DIRECTIONAL
         back = (a.than[1] - a.than[0]) & (b.than[0] - b.than[1]) - _DIRECTIONAL
-        if swapped and back:
-            return "conflict" if not opposite and not differ else "new"  # "A is harder than B" / "B is harder than A"
+        if swapped and back:  # "A is harder than B" / "B is harder than A" / "B is softer than A"
+            return "new" if differ or left_a or left_b or near else "same" if opposite else "conflict"
+    if not _ordered(a.words, b.words, shared, turned):
+        return "new"  # who does what to whom may be exchanged
     if any(p[0].condition and p[2] != "agree" for p in pairs) or any(q.condition for q in left_a + left_b):
         return "new"  # stated for other conditions, or for conditions only one of the two gives
     if not differ:
@@ -162,8 +235,8 @@ def relate_statements(a: Statement, b: Statement, same_overlap: float = SAME_OVE
             return "new"
         if opposite:
             return "conflict" if overlap >= conflict_overlap and extra <= max_extra else "new"
-        ordered = _order(a.words, b.words, frozenset(shared)) >= ORDER_AGREEMENT
-        return "same" if overlap >= same_overlap and ordered else "new"
+        extras = only_a | only_b
+        return "same" if overlap >= same_overlap and not extras & (_DIRECTIONAL | _QUALIFIERS) else "new"
     # Other values. When every one of several differs, the two may describe different cases: then nothing else may.
     stated = [p for p in pairs if not p[0].condition]
     if opposite or left_a or left_b or overlap < conflict_overlap or extra > max_extra or (len(stated) > 1 and len(differ) == len(stated) and extra):

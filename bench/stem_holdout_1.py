@@ -1,4 +1,4 @@
-"""STEM-Holdout: a second set of statement pairs, written after the rules of Lumo 1.0 were frozen and committed before it
+"""STEM-Holdout 1: a second set of statement pairs, written after the rules of Lumo 1.0 were frozen and committed before it
 was scored for the first time. Same construction as stem_relate.py, other statements, other units, freer paraphrases."""
 import sys
 from collections import Counter, defaultdict
@@ -50,7 +50,7 @@ def pairs():
             yield kind + ", contradiction", "conflict", a, conflict
             yield kind + ", other subject", "new", a, other
 
-if __name__ == "__main__":
+def main(pairs):
     import lumo_v0
     from lumo_gate.relation import relate
     methods = {"Lumo 0.1": lumo_v0.relate, "Lumo 1.0": relate}
@@ -66,3 +66,6 @@ if __name__ == "__main__":
             if "--errors" in sys.argv and r != gold: print("  ", name, "|", gold, "->", r, "|", a, "|", b)
         t = sum(c.values(), Counter()); n = sum(t.values())
         print(f"{name}: right {t['right']}/{n} = {t['right'] / n:.3f}, wrong {t['wrong']}, abstained {t['abstained']} |", {k: f"{v['right']}/{sum(v.values())}" for k, v in c.items()})
+
+if __name__ == "__main__":
+    main(pairs)

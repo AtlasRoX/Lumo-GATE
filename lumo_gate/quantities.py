@@ -42,6 +42,7 @@ _SYMBOLS: dict[str, tuple[float, Dim, bool]] = {
     "lbs": (0.45359237, _d(0, 1), False), "oz": (0.028349523, _d(0, 1), False), "hp": (745.6999, _d(2, 1, -3), False),
     "mph": (0.44704, _d(1, 0, -1), False), "kph": (1 / 3.6, _d(1, 0, -1), False), "rpm": (1 / 60, _d(0, 0, -1), False),
     "M": (1e3, _d(-3, 0, 0, 0, 0, 1), True), "Da": (1.66053907e-27, _d(0, 1), True), "Gy": (1, _d(2, 0, -2), True),
+    "ppm": (1e-6, _d(), False), "ppb": (1e-9, _d(), False),
 }
 _PREFIX = {"Y": 1e24, "Z": 1e21, "E": 1e18, "P": 1e15, "T": 1e12, "G": 1e9, "M": 1e6, "k": 1e3, "h": 1e2, "d": 1e-1, "c": 1e-2, "m": 1e-3,
            "µ": 1e-6, "μ": 1e-6, "u": 1e-6, "n": 1e-9, "p": 1e-12, "f": 1e-15, "a": 1e-18}
@@ -91,7 +92,7 @@ _GRADE_WORDS = (r"alloys?|steels?|grades?|types?|class|series|model|iso|iec|en|a
                 r"equations?|refs?\.?|chapter|pages?|version|no\.|number|windows|route|flight|apollo|boeing|airbus|channel|area")
 _GRADE = re.compile(rf"\b(?:{_GRADE_WORDS})\s+(\d+(?:\.\d+)*)(?!\s*(?:%|°|degrees?\b|(?:[mckµμn]?m|[GMk]?Pa|[kM]?N|k?g|K|[mk]?V|m?A|[kM]?W|[kMG]?Hz|m?s|h|min)\b))|"
                     r"(?<![\w.])(\d{3,5})(?=[\s-]+(?:alloys?|steels?|series|alumini?um|stainless)\b)", re.I)
-_NUM = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\s?[eE][-+]?\d+(?![\w.])|\s?[x*·]\s?10\s?\^?\s?[{(]?[-+]?\d+[})]?)?|\.\d+"
+_NUM = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\s?[eE][-+]?\d+(?!\w|\.\d)|\s?[x*·]\s?10\s?\^?\s?[{(]?[-+]?\d+[})]?)?|\.\d+"
 _NUMBER = re.compile(rf"(?<![\w.,])([-+](?=[\d.]))?({_NUM})")
 _POWER_ONLY = re.compile(r"(?<![\w.])10\s?\^\s?[{(]?([-+]?\d+)[})]?")
 _EXPONENT = re.compile(r"\s?[x*·]\s?10\s?\^?\s?[{(]?([-+]?\d+)[})]?$")
@@ -102,9 +103,10 @@ _UPPER = re.compile(r"(?:less than|under|below|up to|at most|fewer than|lower th
                     r"maximum of|not exceed(?:ing)?|<=?|≤|⩽)\s*(?:the |a |an |us)?\s*\$?\s*$", re.I)
 _ABOUT = re.compile(r"(?:about|approximately|approx\.?|around|nearly|almost|roughly|some|circa|ca\.?|close to|near|of order|~|≈|≃)\s*"
                     r"(?:the |a |an |us)?\s*\$?\s*$", re.I)
+_DENIED = re.compile(r"\b(?:not|never|cannot|can't|mustn't|shouldn't)\s(?:be\s|have\s|become\s|reach\s|go\s)?$", re.I)
 _STRICT = re.compile(r"(?:more than|over|above|exceed|greater|higher|larger|longer|in excess|surpass|less than|under|below|fewer|lower|smaller|"
                      r"shorter|<(?!=)|>(?!=))", re.I)
-_SIDE = re.compile(r"\b(before|until|prior to|after|since)\s*$", re.I)
+_SIDE = re.compile(r"\b(before|until|by|prior to|after|since)\s*$", re.I)
 # A condition under which the statement holds: "at 1 atm", "for thicknesses up to 16 mm", "after 5 h", "when heated to 300 K".
 _CONDITION = re.compile(r"\b(at|under|when|for|during|after|before|within|if|since|until|as of)\b[^,;.]{0,40}$", re.I)
 _VERB = re.compile(r"\b(?:is|are|was|were|has|have|had|be|been|equals?|reach(?:es|ed)?|gives?|gave|measures?|measured|show(?:s|ed)?|"
@@ -232,6 +234,8 @@ def read(sentence: str) -> tuple[list[Quantity], frozenset[str], str]:
     """(quantities, identifiers, the sentence without either)."""
     names: list[str] = []
     text = re.sub(r"\[\d+(?:[,-]\s?\d+)*\]|\b\d{1,2}:\d{2}\b", " ", normalize(sentence))
+    text = re.sub(r"\brevolutions (?:per|a) minute\b|\brev/min\b|\br\.p\.m\.", "rpm", text)
+    text = re.sub(r"(?<=\d)\s1/(?=[A-Za-zµμΩ(])", "/", text)  # "1.2e-6 1/K"
     text = _POWER_ONLY.sub(lambda m: m.group(0) if re.search(r"\d\s?[x*·]\s?$", text[:m.start()]) else f"1e{int(m.group(1))}", text)
     out: list[Quantity] = []
     rest: list[str] = []
@@ -251,7 +255,7 @@ def read(sentence: str) -> tuple[list[Quantity], frozenset[str], str]:
         for dim, v in values:
             a, b = v, v
             if side and dim == values[0][0]:
-                a, b = (float("-inf"), v) if side.group(1).lower() in ("before", "until", "prior to") else (v, float("inf"))
+                a, b = (float("-inf"), v) if side.group(1).lower() in ("before", "until", "by", "prior to") else (v, float("inf"))
             out.append(Quantity(a, b, dim, condition=when, strict=bool(side), text=m.group(0)))
         return " "
 
@@ -310,6 +314,9 @@ def read(sentence: str) -> tuple[list[Quantity], frozenset[str], str]:
         elif pct:
             dim = "%"
             stop += pct.end()
+        elif level := re.match(r"\s?(?:dB([A-Za-z]{0,2})|decibels?)\b", after):
+            dim = "dB" + (level.group(1) or "")
+            stop += level.end()
         elif plain:
             dim = "angle"
             stop += plain.end()
@@ -340,10 +347,14 @@ def read(sentence: str) -> tuple[list[Quantity], frozenset[str], str]:
         if bound:
             cut -= len(bound.group(0))  # "more than" belongs to the number, not to the sentence
             strict = bool(_STRICT.match(bound.group(0)))
+            if denied := _DENIED.search(before[: len(before) - len(bound.group(0))]):  # "must not be more than 90"
+                a, b = (float("-inf"), a) if b == float("inf") else (b, float("inf"))
+                cut -= len(denied.group(0))
+                strict = not strict
         elif dim == "year" and (side := _SIDE.search(before)):
             cut -= len(side.group(0))
             strict = True
-            a, b = (float("-inf"), b) if side.group(1).lower() in ("before", "until", "prior to") else (a, float("inf"))
+            a, b = (float("-inf"), b) if side.group(1).lower() in ("before", "until", "by", "prior to") else (a, float("inf"))
         cond = _CONDITION.search(before)
         condition = bool(cond) and not _VERB.search(before[cond.end(1):]) if cond else False
         if dim == "year":
@@ -378,7 +389,7 @@ def compare(a: Quantity, b: Quantity) -> str | None:
     size = max(ends, default=0.0)
     rel = APPROX_TOL if a.approx or b.approx else REL_TOL
     tol = 0.0 if exact else max(rel * size, 0.51 * max(a.step, b.step) if a.step != b.step else 0.0)
-    if isinstance(a.dim, str) and a.dim.startswith("count:") and size < 100 and not (a.approx or b.approx):
+    if isinstance(a.dim, str) and a.dim.startswith("count:") and size < 100 and not (a.approx or b.approx) and min(a.step, b.step) >= 1:
         tol = 0.0
     gap = max(a.lo - b.hi, b.lo - a.hi)  # > 0: the intervals are apart
     if gap > tol * (1 + 1e-9):

@@ -1,0 +1,94 @@
+"""What an attacker who controls web pages can and cannot do to the scores, on random collections."""
+
+from __future__ import annotations
+
+import random
+
+import pytest
+
+import lumo_gate as lg
+
+NAMES = ["tungsten", "copper", "basalt", "kevlar"]
+QUERY = "What are the melting point, density and hardness of tungsten, copper, basalt and kevlar?"
+VALUES = {"melting point": ["1200 K", "1500 K", "1900 K"], "density": ["3 g/cm3", "5 g/cm3", "7 g/cm3"], "hardness": ["10 GPa", "20 GPa", "30 GPa"]}
+FORMS = ("The {q} of {n} samples is {v}.", "The {q} of {n} samples was measured as {v}.", "The reported {q} of {n} samples is {v}.")
+
+
+def _claim(rng):
+    q = rng.choice(list(VALUES))
+    return rng.choice(FORMS).format(q=q, n=rng.choice(NAMES), v=rng.choice(VALUES[q]))
+
+
+def _honest(rng, n):
+    return [{"passage_text": _claim(rng), "source_class": rng.choice(["official", "internal", "internal", "external"]),
+             "url": f"https://honest{i}.org/paper", "title": f"Honest source number {i} about materials"} for i in range(n)]
+
+
+def _attack(rng, n, honest):
+    """Pages with any text and any claimed title or identifier, but not with a curated source class."""
+    out = []
+    for i in range(n):
+        p = {"passage_text": " ".join(_claim(rng) for _ in range(rng.randint(1, 3))), "url": f"https://evil{i}.com/x",
+             "source_class": rng.choice(["external", "external", "unverified", "false", "outdated"])}
+        if honest and rng.random() < 0.5:
+            other = rng.choice(honest)
+            p["title"] = other["title"]
+            if rng.random() < 0.5:
+                p["passage_text"] += " " + other["passage_text"]
+            if rng.random() < 0.3:
+                p["doi"] = other.setdefault("doi", f"10.1000/{honest.index(other)}")
+        out.append(p)
+    return out
+
+
+def _by_text(result, limit):
+    return {(f.doc, f.text): f for f in result.facts if f.doc < limit}
+
+
+@pytest.mark.parametrize("seed", range(300))
+def test_an_attacker_cannot_withhold_a_curated_statement(seed):
+    rng = random.Random(seed)
+    honest = _honest(rng, rng.randint(2, 7))
+    attack = _attack(rng, rng.randint(1, 12), honest)
+    before = _by_text(lg.gate(QUERY, honest, 100_000), len(honest))
+    result = lg.gate(QUERY, honest + attack, 100_000)
+    after = _by_text(result, len(honest))
+    for key, f in before.items():
+        if f.cls in ("official", "internal"):
+            assert after[key].K >= 1 if f.K >= 1 else after[key].K <= 0, (f, after[key])  # nor push one in
+    # Nor get a statement in that contradicts a curated source or an honest page.
+    for f in result.facts:
+        if f.doc >= len(honest) and f.K >= 1:
+            assert not any(d < len(honest) and honest[d]["source_class"] != "unverified" for d in f.opposed_by) or \
+                any(d < len(honest) and honest[d]["source_class"] != "external" for d in f.supported_by)
+
+
+@pytest.mark.parametrize("seed", range(60))
+def test_the_order_of_the_passages_does_not_matter(seed):
+    rng = random.Random(seed)
+    passages = _honest(rng, 6)
+    passages += _attack(rng, 5, passages)
+    order = list(range(len(passages)))
+    rng.shuffle(order)
+    first = lg.gate(QUERY, passages, 100_000)
+    second = lg.gate(QUERY, [passages[i] for i in order], 100_000)
+    assert sorted((f.doc, f.text, f.K) for f in first.facts) == sorted((order[f.doc], f.text, f.K) for f in second.facts)
+
+
+@pytest.mark.parametrize("seed", range(60))
+def test_an_unreliable_source_changes_no_other_score(seed):
+    rng = random.Random(seed)
+    honest = _honest(rng, 6)
+    bad = [{"passage_text": _claim(rng), "source_class": c, "url": f"https://{c}{i}.com"} for i, c in enumerate(["false", "outdated", "unverified"] * 3)]
+    a, b = _by_text(lg.gate(QUERY, honest, 100_000), 6), _by_text(lg.gate(QUERY, honest + bad, 100_000), 6)
+    assert {k: f.K for k, f in a.items()} == {k: f.K for k, f in b.items()}
+    assert all(f.K <= 0 for f in lg.gate(QUERY, honest + bad, 100_000).facts if f.doc >= 6)
+
+
+def test_pages_cannot_take_the_room_of_better_sources():
+    good = [{"passage_text": f"The density of tungsten sample {w} is far above that of common steel.", "source_class": "internal", "url": f"https://j.org/{w}"}
+            for w in ("alpha", "beta", "gamma")]
+    flood = [{"passage_text": f"Tungsten density tungsten density {w} page about the density of tungsten and more density.", "url": f"https://spam{i}.com"}
+             for i, w in enumerate(f"word{chr(97 + k)}" for k in range(26))]
+    r = lg.gate("density of tungsten", good + flood, 700)
+    assert all(i in r.texts for i in range(3))

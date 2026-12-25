@@ -1,0 +1,38 @@
+   Lumo 0.1 | same -> conflict | The half-value layer of lead for this beam is 12 mm. | The half-value layer of lead for this beam is 1.2 cm.
+   Lumo 0.1 | same -> conflict | The propeller turns at 2,700 rpm. | The propeller turns at 45 Hz.
+   Lumo 0.1 | same -> new | The probe contains thirty-two electrodes. | The probe contains 32 electrodes.
+   Lumo 0.1 | same -> conflict | The density of mercury is 13.6 g/cm³. | The density of mercury is 13,600 kg/m³.
+   Lumo 0.1 | same -> new | The kettle holds 1.7 litres of water. | The kettle holds 1700 mL of water.
+   Lumo 0.1 | same -> new | The colour of the indicator depends on the acidity. | The color of the indicator depends on the acidity.
+   Lumo 0.1 | same -> new | The new valve is lighter than the old valve. | The old valve is heavier than the new valve.
+   Lumo 0.1 | same -> new | The enzyme is not active at low pH. | The enzyme is inactive at low pH.
+   Lumo 0.1 | same -> conflict | The cable carries a current of 0.8 kA. | A current of 800 A is carried by the cable.
+   Lumo 0.1 | same -> conflict | The melting point of tin is 232 °C. | Tin has a melting point of 505 K.
+   Lumo 0.1 | same -> new | The trial included two hundred volunteers. | The trial included 200 volunteers.
+   Lumo 0.1 | same -> new | The tank must not hold more than 40 L. | The tank must hold at most 40 L.
+   Lumo 0.1 | same -> conflict | The laser emits light at 532 nm. | The laser emits light at 0.532 µm.
+   Lumo 0.1 | conflict -> same | The probe contains thirty-two electrodes. | The probe contains thirty-six electrodes.
+   Lumo 0.1 | conflict -> new | The densest planet of the Solar System is Earth. | The densest planet of the Solar System is Saturn.
+   Lumo 0.1 | conflict -> new | The main product of the reaction is ammonia. | The main product of the reaction is water.
+   Lumo 0.1 | conflict -> same | Bromine is a liquid at room temperature. | Bromine is a gas at room temperature.
+   Lumo 0.1 | conflict -> new | The platypus is a mammal. | The platypus is a bird.
+   Lumo 0.1 | conflict -> new | Marble is a metamorphic rock. | Marble is a sedimentary rock.
+   Lumo 0.1 | conflict -> new | Energy is a scalar. | Energy is a vector.
+   Lumo 0.1 | conflict -> new | The alloy is ferromagnetic at room temperature. | The alloy is paramagnetic at room temperature.
+   Lumo 0.1 | conflict -> new | The solution is miscible with water. | The solution is immiscible with water.
+   Lumo 0.1 | conflict -> new | Reduction occurs at the cathode. | Reduction occurs at the anode.
+   Lumo 0.1 | conflict -> same | The electrons move from the anode to the cathode. | The electrons move from the cathode to the anode.
+   Lumo 0.1 | conflict -> new | The new valve is lighter than the old valve. | The new valve is heavier than the old valve.
+   Lumo 0.1 | conflict -> same | The membrane is permeable to oxygen. | The membrane is not permeable to oxygen.
+   Lumo 0.1 | conflict -> new | The dose reduces the growth of the tumour. | The dose increases the growth of the tumor.
+   Lumo 0.1 | conflict -> new | The largest organ of the human body is the skin. | The largest organ of the human body is the liver.
+   Lumo 0.1 | new -> same | Enzyme A activates enzyme B. | Enzyme B activates enzyme A.
+Lumo 0.1: right 31/60 = 0.517, wrong 11, abstained 18 | {'same fact': '7/20', 'contradiction': '5/20', 'other thing or condition': '19/20'}
+   Lumo 1.1 | same -> new | The telescope was launched in 1990. | In 1990, the telescope was launched.
+   Lumo 1.1 | same -> new | The tank must not hold more than 40 L. | The tank must hold at most 40 L.
+   Lumo 1.1 | same -> new | The pressure drop increases with the flow rate. | A higher flow rate increases the pressure drop.
+   Lumo 1.1 | conflict -> new | The most common isotope of carbon is carbon-12. | The most common isotope of carbon is carbon-13.
+   Lumo 1.1 | new -> conflict | The 2014 survey covered 120 lakes. | The 2019 survey covered 150 lakes.
+   Lumo 1.1 | new -> same | The beam is made of oak. | The beam is made of oak and steel.
+   Lumo 1.1 | new -> same | Enzyme A activates enzyme B. | Enzyme B activates enzyme A.
+Lumo 1.1: right 53/60 = 0.883, wrong 3, abstained 4 | {'same fact': '17/20', 'contradiction': '19/20', 'other thing or condition': '17/20'}

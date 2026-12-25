@@ -53,7 +53,7 @@ def pairs():
 def main(pairs):
     import lumo_v0
     from lumo_gate.relation import relate
-    methods = {"Lumo 0.1": lumo_v0.relate, "Lumo 1.1": relate}
+    methods = {"Lumo 0.1": lumo_v0.relate, "Lumo 1.2": relate}
     if "--nli" in sys.argv:
         import neural
         from transformers import AutoModelForSequenceClassification

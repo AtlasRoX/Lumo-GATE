@@ -26,7 +26,7 @@ def show(name, data, said):
 
 if __name__ == "__main__":
     t = time.time(); data = list(rows())
-    show("Lumo 0.1", data, [lumo_v0.relate(a, b) for *_, a, b in data]); show("Lumo 1.1", data, [relate(a, b) for *_, a, b in data])
+    show("Lumo 0.1", data, [lumo_v0.relate(a, b) for *_, a, b in data]); show("Lumo 1.2", data, [relate(a, b) for *_, a, b in data])
     if "--nli" in sys.argv:
         import neural
         from transformers import AutoModelForSequenceClassification

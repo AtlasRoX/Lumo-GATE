@@ -26,7 +26,7 @@ if __name__ == "__main__":
     rows = [json.loads(x) for x in (Path(__file__).parent / f"data/vitaminc_{a.split}.jsonl").read_text(encoding="utf-8").splitlines()]
     if a.n: rows = random.Random(0).sample(rows, a.n)
     print(a.split, len(rows))
-    for name, fn in (("Lumo 0.1", lumo_v0.relate), ("Lumo 1.1", relate)):
+    for name, fn in (("Lumo 0.1", lumo_v0.relate), ("Lumo 1.2", relate)):
         s = score(rows, fn); print(name, json.dumps(s, default=lambda x: round(x, 4)))
     print(round(time.time() - t, 1), "s")
     shown = Counter()

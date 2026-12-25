@@ -1,0 +1,8 @@
+questions 462
+F1 Lumo 1.1 - only the needed sentences: -0.155 [-0.199,-0.112]
+F1 Lumo 1.1 - everything: +0.049 [+0.011,+0.083]
+F1 Lumo 1.1 - first sentences: +0.146 [+0.102,+0.190]
+F1 Lumo 1.1 - Lumo 0.1: +0.065 [+0.031,+0.101]
+F1 Lumo 1.1 - Lumo 1.0: +0.003 [-0.003,+0.011]
+F1 Lumo 1.1 - MiniLM embeddings: +0.075 [+0.036,+0.114]
+F1 Lumo 1.1 - MiniLM cross-encoder: +0.062 [+0.026,+0.098]

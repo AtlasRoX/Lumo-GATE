@@ -3,6 +3,7 @@ import hashlib, sys, tarfile, urllib.request
 from pathlib import Path
 D = Path(__file__).parent / "data"
 HF, EQ = "https://huggingface.co/datasets", "https://media.githubusercontent.com/media/AbhilashaRavichander/EQUATE/master/ProcessedDatasets"
+RAG = "https://raw.githubusercontent.com/zeyushen-yo/ReliabilityRAG/e354aa91dd9bc44d082d706e2b5205fc85ce950c/data"
 FILES = {  # file: (address, sha256)
     "vitaminc_dev.jsonl": (f"{HF}/tals/vitaminc/resolve/main/dev.jsonl", "544934677f5d133873e6d38f4557f8966f4efa5d3d70874ffe6913f2091b86b5"),
     "vitaminc_test.jsonl": (f"{HF}/tals/vitaminc/resolve/main/test.jsonl", "7ad1808dbc30c62e0a1427a53022d0dfaff668a1fde3c4b612a2d266edd753ad"),
@@ -11,6 +12,8 @@ FILES = {  # file: (address, sha256)
     "inj_test.parquet": (f"{HF}/deepset/prompt-injections/resolve/main/data/test-00000-of-00001-701d16158af87368.parquet", "39ac797cabc157eeed58435a08593b2952bb6cb16fc394a2d383f447cc7b246e"),
     "scifact.tar.gz": ("https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz", "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be"),
     "sick_test.txt": ("https://raw.githubusercontent.com/brmson/dataset-sts/master/data/sts/sick2014/SICK_test_annotated.txt", "2b8aa806658d6fc23c6824c83776c2d4fee7556000817b5ec0f982861413b7d0"),
+    "rag/open_nq.json": (f"{RAG}/open_nq.json", "c1c94ae47b01314fceeeab6486bbea8f08e3471ca2e885dfcde003e910e8b688"),
+    "rag/realtimeqa.json": (f"{RAG}/realtimeqa.json", "2594b28641caefc95360c46aabbabdb8441a30288ff0ca69503c643194faa949"),
     "equate/AWPNLI.jsonl": (f"{EQ}/AWPNLI.jsonl", "61e2d96d0ce9588d3e82e878b796748be690ddf84dce7466e15391f34639140e"),
     "equate/NewsNLI.jsonl": (f"{EQ}/NewsNLI.jsonl", "440f564f0513c5c8d3c8997da661977aed85c8fb1f5450adbf1de1824073e80f"),
     "equate/RTE_Quant.jsonl": (f"{EQ}/RTE_Quant.jsonl", "fb4245022b9d3c3b8a3e188c9fdbce33755dca2cfdee438add5aff7b0d98fbaa"),

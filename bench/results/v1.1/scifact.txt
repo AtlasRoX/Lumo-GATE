@@ -1,0 +1,13 @@
+693 claims, mean characters 15750
+budget 2000 random           needed kept 0.131 [0.108,0.153]  all kept 0.069  at least one 0.232
+budget 2000 first sentences  needed kept 0.058 [0.045,0.073]  all kept 0.035  at least one 0.095
+budget 2000 Lumo 0.1         needed kept 0.617 [0.582,0.647]  all kept 0.479  at least one 0.773
+budget 2000 stems only       needed kept 0.642 [0.610,0.672]  all kept 0.511  at least one 0.788
+budget 2000 stems + titles   needed kept 0.676 [0.644,0.704]  all kept 0.553  at least one 0.802
+budget 2000 Lumo 1.1         needed kept 0.676 [0.644,0.703]  all kept 0.553  at least one 0.802
+budget 4000 random           needed kept 0.253 [0.228,0.284]  all kept 0.143  at least one 0.397
+budget 4000 first sentences  needed kept 0.153 [0.132,0.179]  all kept 0.098  at least one 0.237
+budget 4000 Lumo 0.1         needed kept 0.725 [0.696,0.751]  all kept 0.569  at least one 0.861
+budget 4000 stems only       needed kept 0.743 [0.714,0.770]  all kept 0.603  at least one 0.874
+budget 4000 stems + titles   needed kept 0.764 [0.738,0.789]  all kept 0.632  at least one 0.882
+budget 4000 Lumo 1.1         needed kept 0.764 [0.737,0.788]  all kept 0.632  at least one 0.882

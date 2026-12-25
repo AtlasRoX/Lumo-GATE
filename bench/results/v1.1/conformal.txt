@@ -1,0 +1,7 @@
+miss rate 0.05: refused, 9.6% of the examples need a sentence that no threshold keeps: choose a higher miss rate
+promised 0.90  threshold 0.032  kept 0.914 [0.900,0.926]  text left 0.816
+promised 0.85  threshold 0.175  kept 0.864 [0.848,0.877]  text left 0.527
+promised 0.80  threshold 0.251  kept 0.794 [0.775,0.809]  text left 0.390
+promised 0.70  threshold 0.371  kept 0.667 [0.647,0.687]  text left 0.235
+promised 0.60  threshold 0.442  kept 0.590 [0.568,0.613]  text left 0.176
+68 s

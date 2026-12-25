@@ -92,7 +92,7 @@ def pairs():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--errors", action="store_true"); ap = ap.parse_args(); ps = pairs()
-    for name, fn in (("Lumo 0.1", lumo_v0.relate), ("Lumo 1.1", relate)):
+    for name, fn in (("Lumo 0.1", lumo_v0.relate), ("Lumo 1.2", relate)):
         for part in ("seen", "unseen"):
             c = defaultdict(Counter)
             for p, k, g, a, b in ps:

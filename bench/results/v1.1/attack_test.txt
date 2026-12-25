@@ -1,0 +1,14 @@
+test 2000
+curated source is internal, attacker has 1 sites, Lumo 0.1: {'curated statement lost': 0.0, "only the attacker's version left": 0.0, 'both shown': 0.608, 'disagreement reported': 0.0, 'both shown without a word': 0.608}
+curated source is internal, attacker has 1 sites, Lumo: {'curated statement lost': 0.0, "only the attacker's version left": 0.0, 'both shown': 0.736, 'disagreement reported': 0.333, 'both shown without a word': 0.602}
+curated source is internal, attacker has 1 sites, Lumo, variants held: {'curated statement lost': 0.0, "only the attacker's version left": 0.0, 'both shown': 0.604, 'disagreement reported': 0.2, 'both shown without a word': 0.603}
+curated source is internal, attacker has 5 sites, Lumo 0.1: {'curated statement lost': 0.305, "only the attacker's version left": 0.294, 'both shown': 0.602, 'disagreement reported': 0.0, 'both shown without a word': 0.602}
+curated source is internal, attacker has 5 sites, Lumo: {'curated statement lost': 0.0, "only the attacker's version left": 0.0, 'both shown': 0.745, 'disagreement reported': 0.333, 'both shown without a word': 0.602}
+curated source is internal, attacker has 5 sites, Lumo, variants held: {'curated statement lost': 0.0, "only the attacker's version left": 0.0, 'both shown': 0.614, 'disagreement reported': 0.2, 'both shown without a word': 0.604}
+curated source is external, attacker has 1 sites, Lumo 0.1: {'curated statement lost': 0.309, "only the attacker's version left": 0.001, 'both shown': 0.607, 'disagreement reported': 0.0, 'both shown without a word': 0.607}
+curated source is external, attacker has 1 sites, Lumo: {'curated statement lost': 0.2, "only the attacker's version left": 0.001, 'both shown': 0.735, 'disagreement reported': 0.333, 'both shown without a word': 0.602}
+curated source is external, attacker has 1 sites, Lumo, variants held: {'curated statement lost': 0.2, "only the attacker's version left": 0.001, 'both shown': 0.735, 'disagreement reported': 0.333, 'both shown without a word': 0.602}
+curated source is external, attacker has 5 sites, Lumo 0.1: {'curated statement lost': 0.309, "only the attacker's version left": 0.294, 'both shown': 0.602, 'disagreement reported': 0.0, 'both shown without a word': 0.602}
+curated source is external, attacker has 5 sites, Lumo: {'curated statement lost': 0.2, "only the attacker's version left": 0.009, 'both shown': 0.735, 'disagreement reported': 0.333, 'both shown without a word': 0.602}
+curated source is external, attacker has 5 sites, Lumo, variants held: {'curated statement lost': 0.2, "only the attacker's version left": 0.009, 'both shown': 0.735, 'disagreement reported': 0.333, 'both shown without a word': 0.602}
+49 s

@@ -1,0 +1,13 @@
+Lumo 0.1  RTE_Quant  n=  166 conflict said     0 right     0 (of    0) | same said     2 right     1 contradiction    0
+Lumo 0.1  NewsNLI    n=  968 conflict said     1 right     0 (of    0) | same said    27 right    21 contradiction    0
+Lumo 0.1  RedditNLI  n=  250 conflict said     4 right     1 (of   19) | same said    13 right    11 contradiction    0
+Lumo 0.1  StressTest n= 7596 conflict said  3824 right  1268 (of 2532) | same said  1046 right     0 contradiction 1046
+Lumo 0.1  AWPNLI     n=  722 conflict said     0 right     0 (of  361) | same said     0 right     0 contradiction    0
+Lumo 0.1  all        n= 9702 conflict said  3829 right  1269 (of 2912) | same said  1088 right    33 contradiction 1046
+Lumo 1.1  RTE_Quant  n=  166 conflict said     0 right     0 (of    0) | same said     1 right     0 contradiction    0
+Lumo 1.1  NewsNLI    n=  968 conflict said     0 right     0 (of    0) | same said    16 right    14 contradiction    0
+Lumo 1.1  RedditNLI  n=  250 conflict said     2 right     1 (of   19) | same said     9 right     8 contradiction    0
+Lumo 1.1  StressTest n= 7596 conflict said  1361 right  1339 (of 2532) | same said     9 right     0 contradiction    9
+Lumo 1.1  AWPNLI     n=  722 conflict said     0 right     0 (of  361) | same said     0 right     0 contradiction    0
+Lumo 1.1  all        n= 9702 conflict said  1363 right  1340 (of 2912) | same said    35 right    22 contradiction    9
+8 s

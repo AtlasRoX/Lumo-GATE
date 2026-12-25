@@ -1,0 +1,7 @@
+VitaminC test Lumo 0.1 {"same": {"said": 19, "right": 18, "precision": 0.9473684210526315, "recall": 0.018036072144288578}, "conflict": {"said": 3, "right": 0, "precision": 0.0, "recall": 0.0}, "inverted": 4}
+VitaminC test Lumo 1.0 {"same": {"said": 10, "right": 10, "precision": 1.0, "recall": 0.01002004008016032}, "conflict": {"said": 2, "right": 2, "precision": 1.0, "recall": 0.0026845637583892616}, "inverted": 0}
+VitaminC test NLI {"same": {"said": 607, "right": 483, "precision": 0.7957166392092258, "recall": 0.48396793587174347}, "conflict": {"said": 623, "right": 436, "precision": 0.6998394863563403, "recall": 0.5852348993288591}, "inverted": 204}
+revisions test Lumo 0.1: seen 0.305 taken for agreement 0.296 | false conflict 0.023
+revisions test Lumo 1.0: seen 0.175 taken for agreement 0.076 | false conflict 0.003
+revisions test NLI: seen 0.805 taken for agreement 0.049 | false conflict 0.465
+505 s

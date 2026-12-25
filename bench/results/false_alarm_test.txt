@@ -1,3 +1,4 @@
+Lumo 1.2.0 test 2000 questions, 82011 sentences: contradictions claimed 27, questions where one hits a needed sentence 2, agreements 198, almost equal 392  (95 s)
 Lumo 1.1.0 test 2000 questions, 82011 sentences: contradictions claimed 27, questions where one hits a needed sentence 2, agreements 198, almost equal 257  (78 s)
 Lumo 1.0.0 test 2000 questions, 82011 sentences: contradictions claimed 404, questions where one hits a needed sentence 11, agreements 528, almost equal 0  (124 s)
 Lumo 1.1.0 without the subject rule test 2000 questions, 82011 sentences: contradictions claimed 386, questions where one hits a needed sentence 12, agreements 452, almost equal 1196  (73 s)

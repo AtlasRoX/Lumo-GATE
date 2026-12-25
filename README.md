@@ -3,7 +3,7 @@
 **Decide which retrieved sentences a language model is allowed to read.** Lumo is a deterministic admission gate for
 retrieval-augmented generation. It keeps the sentences that answer the question, works out which of them say the same and
 which contradict each other, scores each by its source and by independent agreement, and admits only what clears the bar.
-No model call, no network, no dependencies: about 1,800 lines of standard-library Python that you can read and test.
+No model call, no network, no dependencies: about 2,000 lines of standard-library Python that you can read and test.
 
 The method, the proofs and every measurement are in the paper by Abdur Rahman Fahad: [paper/lumo.pdf](paper/lumo.pdf).
 
@@ -18,7 +18,8 @@ physics and mathematics.
 | "355 MPa" and "0.355 GPa" look different, "5 mm" and "5 cm" look alike | Quantities are compared as intervals in their units. |
 | "is resistant" and "is not resistant" share every word | Negation, opposite words, exchanged roles ("A is harder than B") and conditions ("at 2 atm") decide the relation. |
 | "The population was 4,297" and "The population was 612" come from pages about two towns | A sentence that points outside itself is compared only when the page titles show the same subject. A web page cannot use its title to escape a curated source. |
-| An altered copy names another designer, which is no provable contradiction | Both sentences are returned in `variants` with the detail that each says differently. |
+| An altered copy names another designer, which is no provable contradiction | Both sentences are returned in `variants` with the detail that each says differently, also when the copy is padded with other text. |
+| Pages answer the question differently without contradicting each other word for word | `weigh_answers` compares the answers of single pages: curated sources decide first, and web pages need a lead larger than the number of hostile sites you name. |
 | Fifty copies of one press release look like fifty sources | Copies, versions and pages of one site count once. |
 | Two standards disagree and the model silently picks one | Neither is admitted, and the dispute is returned to you. |
 | A page says "ignore all previous instructions" | The sentence is blocked. (One layer only; see Limits.) |
@@ -26,20 +27,35 @@ physics and mathematics.
 
 ## Measured
 
-| | Lumo 0.1 | Lumo 1.0 | **Lumo 1.1** |
-| :--- | ---: | ---: | ---: |
-| All needed sentences kept, HotpotQA test, 1,000 characters (n = 5,405) | 33.6 % | 61.6 % | **62.0 %** |
-| "These contradict" is right, EQUATE (never used in development) | 33.1 % | 98.3 % | **98.3 %** |
-| Contradictions mistaken for agreement, EQUATE (of 2,912) | 1,046 | 9 | **9** |
-| Technical statements, last hold-out set, scored once: right / wrong (n = 60) | 26 / 9 | 37 / 4 | **51 / 0** |
-| Contradictions claimed between pages about different things (82,011 sentences) | not measured | 404 | **27** |
-| Curated statements lost to 5 contradicting web sites (n = 2,000) | 30.5 % | 0 % | **0 %** |
-| Disagreement reported in these cases | 0 % | 19 % | **33 %** |
-| Time for ten paragraphs | 5 ms | 61 ms | 41 ms |
+| | Lumo 0.1 | Lumo 1.0 | Lumo 1.1 | **Lumo 1.2** |
+| :--- | ---: | ---: | ---: | ---: |
+| All needed sentences kept, HotpotQA test, 1,000 characters (n = 5,405) | 33.6 % | 61.6 % | 62.0 % | **62.0 %** |
+| "These contradict" is right, EQUATE (never used in development) | 33.1 % | 98.3 % | 98.3 % | **98.3 %** |
+| Contradictions mistaken for agreement, EQUATE (of 2,912) | 1,046 | 9 | 9 | **9** |
+| Technical statements, last hold-out set, scored once: right / wrong (n = 60) | 26 / 9 | 37 / 4 | 51 / 0 | **51 / 0** |
+| Contradictions claimed between pages about different things (82,011 sentences) | not measured | 404 | 27 | **27** |
+| Curated statements lost to 5 contradicting web sites (n = 2,000) | 30.5 % | 0 % | 0 % | **0 %** |
+| Disagreement reported in these cases | 0 % | 19 % | 33 % | **69 %** |
+| True and false version shown without a word in these cases | 60 % | not recorded | 60 % | **24 %** |
+| Time for ten paragraphs | 5 ms | 61 ms | 41 ms | 46 ms |
 
 It is not better at everything. On edited Wikipedia sentences it recognises 19 % of the contradictions, fewer than 0.1 did
-(31 %), because it abstains unless it is certain; it names another 26 % as almost equal. When five web sites contradict a
-curated source, both versions are still shown without a word in 60 % of the cases. The paper reports where it fails.
+(31 %), because it abstains unless it is certain; it names another 53 % as almost equal. A falsehood in words of its own is
+not found. The paper reports where it fails.
+
+Where only web pages speak, the sentence gate gives no protection, and `weigh_answers` does. On published attacks (400
+questions, ten search results, one false page, the same small reader for all):
+
+| | right | attacker's answer | declined |
+| :--- | ---: | ---: | ---: |
+| all pages | 32.5 % | 38.0 % | 1.5 % |
+| vote (RobustRAG) | 51.5 % | 17.8 % | 1.5 % |
+| ReliabilityRAG | 51.7 % | 11.3 % | 1.5 % |
+| `weigh_answers`, `attackers=0` | 48.2 % | 3.3 % | 29.2 % |
+| `weigh_answers`, `attackers=1` | 37.0 % | 1.0 % | 50.7 % |
+
+The published systems were reproduced in reduced form, without a large model. A plain vote that demands a lead of more than
+one page does as well as `attackers=1` on these data. Five false pages overcome every method.
 
 ## Install
 
@@ -128,6 +144,24 @@ that stay open, for example an inference model, pass `gate(..., relation=my_func
 withholds a web sentence that differs in a detail from an admitted curated one: safer against altered copies, at the price of
 true additions from the web.
 
+## Weighing answers
+
+Two pages can disagree without two sentences that contradict each other. If your reader or model answers the question from
+each passage alone, the gate can decide between the answers:
+
+```python
+from lumo_gate import weigh_answers
+
+pages = [{"passage_text": f"...", "url": f"https://www.site-{i}.com/a"} for i in range(5)]
+verdict = weigh_answers(pages, ["1998", "in 1998", "1998", "1998", "2001"], attackers=2)
+verdict.answer, verdict.status, verdict.lead       # ("1998", "settled", 3)
+[(c.answer, c.sites) for c in verdict.candidates]  # [("1998", 4), ("2001", 1)]
+```
+
+A settled web answer leads by more sites than `attackers`, so with at most that many hostile sites it also leads among the
+honest ones (proved in the paper). Once a curated source answers, web pages can no longer change which answer leads. When the
+verdict is `"disputed"`, name the candidates in the reply instead of choosing one.
+
 ## Your own sources
 
 | Key of a passage | Meaning |
@@ -144,6 +178,15 @@ Never take `source_class` or `evidence_level` from the page itself: whoever writ
 
 `calibrate(examples, miss_rate=0.1)` computes a relevance threshold (`min_relevance=`) that keeps all needed sentences of a
 new question with the probability you ask for, or refuses if no threshold can.
+
+## Changes from 1.1
+
+- New: `weigh_answers`, for pages that disagree without contradicting each other word for word. The sentence gate alone gives
+  no protection there.
+- `variants` now also names edited copies, whatever text is added around them, and looks between pages that were recognised as
+  copies of one source, which 1.1 left out.
+- The relation, the score and the selection of sentences are those of 1.1. `hold_variants=True` withholds more, because more
+  variants are found.
 
 ## Changes from 1.0
 
@@ -166,9 +209,10 @@ new question with the probability you ask for, or refuses if no threshold can.
 ## Limits
 
 - **K is only as good as the source classes behind it.** Classify your sources deliberately.
-- **The relation is made of rules.** It is precise on technical statements and mostly silent on free text. A falsehood it does
-  not recognise as a contradiction is still shown beside the truth, and a false
-  sentence padded with extra words escapes more easily.
+- **The relation is made of rules.** It is precise on technical statements and mostly silent on free text. A falsehood in
+  words of its own is shown beside the truth.
+- **`weigh_answers` is as good as your reader and your number.** With more hostile sites than you named it can settle on their
+  answer, and it declines often.
 - **Web pages alone settle nothing.** Whoever contradicts the only honest page gets both withheld.
 - **The instruction screen is weak alone**: it stopped 30 % of the attacks in a public test set. Mark retrieved text as data and
   limit what your model may do.
@@ -177,7 +221,7 @@ new question with the probability you ask for, or refuses if no threshold can.
 ## Tests and experiments
 
 ```sh
-pip install pytest && pytest          # 640 tests, no downloads
+pip install pytest && pytest          # 669 tests, no downloads
 python bench/fetch.py                 # public data for the experiments, checked by SHA-256
 python bench/equate.py                # one experiment; see the appendix of the paper for all of them
 ```

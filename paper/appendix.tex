@@ -1,6 +1,6 @@
 \appendix
 \section{Reproduction}
-The code is at \url{https://github.com/AtlasRoX/Lumo-GATE}. \texttt{python bench/fetch.py} downloads the public data and compares every file with the SHA-256 sum of the version used here. Each experiment is one script in \texttt{bench/}, and its output is stored in \texttt{bench/results/}. The history of the repository contains the five freezes, so the order of development and scoring can be checked. The neural models are pinned to a commit in \texttt{bench/neural.py}.
+The code is at \url{https://github.com/AtlasRoX/Lumo-GATE}. \texttt{python bench/fetch.py} downloads the public data and compares every file with the SHA-256 sum of the version used here. Each experiment is one script in \texttt{bench/}, and its output is stored in \texttt{bench/results/}. The history of the repository contains the six freezes, so the order of development and scoring can be checked. The neural models are pinned to a commit in \texttt{bench/neural.py} and \texttt{bench/web\_attack.py}.
 
 \begin{center}\small\begin{tabular}{ll}\toprule
 Result & Script\\\midrule
@@ -15,12 +15,14 @@ Table~\ref{tab:false} & \texttt{false\_alarm.py -{}-split test -{}-n 2000 [-{}-n
 Table~\ref{tab:revisions}, claims & \texttt{relation\_revisions.py}, \texttt{relation\_vitaminc.py}\\
 Time & \texttt{speed.py}\\
 Attacks & \texttt{attack\_real.py}, \texttt{attack\_curve.py}, \texttt{random\_attacks.py}\\
+Figure~\ref{fig:web}, paired differences & \texttt{web\_attack.py -{}-split test}, \texttt{web\_paired.py}\\
+Second opinion, same selection & \texttt{second\_opinion.py}, \texttt{same\_selection.py}\\
 Injections & \texttt{injection.py}\\
 Calibration & \texttt{conformal.py}, \texttt{conformal\_draws.py}\\
 Table~\ref{tab:ablation} & \texttt{ablation.py}\\\bottomrule
 \end{tabular}\end{center}
 
-The figures of Lumo 1.0 are stored in \texttt{bench/results/v1.0/} and its code on the branch \texttt{v1}; \texttt{false\_alarm.py} and \texttt{sick.py} take the path of another version with \texttt{-{}-package}. The first scores of the technical sets belong to the versions of the rules at that time (the parents of the commits that name them); running the scripts today gives the higher scores of the final rules on sets that have since been used for development.
+The figures of the earlier versions are stored in \texttt{bench/results/v1.0/} and \texttt{v1.1/}, the code of 1.0 on the branch \texttt{v1}; \texttt{false\_alarm.py} and \texttt{sick.py} take the path of another version with \texttt{-{}-package}. The first scores of the technical sets belong to the versions of the rules at that time (the parents of the commits that name them); running the scripts today gives the higher scores of the final rules on sets that have since been used for development.
 
 \section{Examples of the relation}
 \begin{center}\small\begin{tabular}{>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}p{.36\linewidth}>{\raggedright\arraybackslash}p{.2\linewidth}}\toprule

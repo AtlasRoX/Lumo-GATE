@@ -1,0 +1,32 @@
+% Weighing the answers of single pages: a worked example with t = 1.
+\begin{tikzpicture}[diagram]
+\newcommand{\page}[4]{% colour, y, site, name
+  \draw[fill=#1,rounded corners=1pt] (0,#2-.36) rectangle +(.95,.72);
+  \foreach \l in {.16,.29,.42,.55} \draw[line width=.4pt,black!55] (.12,#2-.36+\l) -- +(.71,0);
+  \node[left] at (-.05,#2) {#3};
+  \draw[flow] (.95,#2) -- (2.12,#2);}
+\page{dorange}{2.0}{site 1}{}
+\page{dorange}{1.0}{site 2}{}
+\page{dorange}{0}{site 3}{}
+\page{dpink}{-1.0}{site 4}{}
+\page{dpink}{-2.0}{site 4}{}
+\node[block,fill=dpink,minimum width=48mm,minimum height=9mm,rotate=90] (rd) at (2.6,0) {Reader, one page at a time};
+\foreach \y/\t/\c/\n in {2.0/{``1998''}/dgreen/a1,1.0/{``in 1998''}/dgreen/a2,0/{``May 1998''}/dgreen/a3,-1.0/{``2001''}/dyellow/a4,-2.0/{``2001''}/dyellow/a5}{
+  \node[hex,fill=\c,minimum width=19mm] (\n) at (4.75,\y) {\t};
+  \draw[flow] (rd.south |- \n.west) -- (\n.west);}
+\node[draw,dashed,rounded corners=8pt,fill=dgrey,minimum width=42mm,minimum height=48mm] (g) at (8.8,0) {};
+\node[block,fill=dblue,minimum width=36mm] (x) at (8.85,1.0) {$x=1998$\\ $n(x)=3$ sources};
+\node[block,fill=dmint,minimum width=36mm] (y) at (8.85,-1.5) {$y=2001$\\ $m(y)=1$ site};
+\node (c) at (8.85,-.25) {no curated source};
+\foreach \i in {a1,a2,a3} \draw[flow,rounded corners=4pt] (\i.east) -- (6.3,0 |- \i.east) -- (6.3,1.0) -- (x.west);
+\foreach \i in {a4,a5} \draw[flow,rounded corners=4pt] (\i.east) -- (6.3,0 |- \i.east) -- (6.3,-1.5) -- (y.west);
+\node[token,fill=dlav,rounded corners=2pt,font=\diagramfont\footnotesize] (l) at (12.2,-.25) {lead $3-1=2$};
+\draw[flow,rounded corners=5pt] (x.east) -- (12.2,1.0) -- (l.north);
+\draw[flow,rounded corners=5pt] (y.east) -- (12.2,-1.5) -- (l.south);
+\node[hex,fill=dgreen] (s) at (14.4,.45) {$>t$};
+\node[hex,fill=dorange] (d) at (14.4,-.95) {$\le t$};
+\draw[flow,rounded corners=5pt] (l.east) -- (13.65,-.25) -- (13.65,.45) -- (s.west);
+\draw[flow,rounded corners=5pt] (13.65,-.25) -- (13.65,-.95) -- (d.west);
+\node[above=.5mm of s] {settled};
+\node[below=.5mm of d] {disputed};
+\end{tikzpicture}

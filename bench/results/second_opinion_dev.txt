@@ -1,0 +1,9 @@
+opinion_dev_nli mean alarms 0.005 on different pages: threshold 0.9999 contradicting 0.003 unlinked 0.000
+opinion_dev_nli mean alarms 0.010 on different pages: threshold 0.9998 contradicting 0.003 unlinked 0.000
+opinion_dev_nli mean alarms 0.020 on different pages: threshold 0.9998 contradicting 0.005 unlinked 0.003
+opinion_dev_nli mean alarms 0.050 on different pages: threshold 0.9995 contradicting 0.030 unlinked 0.018
+opinion_dev_nli min  alarms 0.005 on different pages: threshold 0.9998 contradicting 0.003 unlinked 0.000
+opinion_dev_nli min  alarms 0.010 on different pages: threshold 0.9998 contradicting 0.003 unlinked 0.003
+opinion_dev_nli min  alarms 0.020 on different pages: threshold 0.9997 contradicting 0.005 unlinked 0.005
+opinion_dev_nli min  alarms 0.050 on different pages: threshold 0.9995 contradicting 0.018 unlinked 0.018
+variants by rule: {'contradicting': 0.652, 'unlinked': 0.07, 'different pages': 0.01}

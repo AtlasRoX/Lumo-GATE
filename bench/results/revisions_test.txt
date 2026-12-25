@@ -1,5 +1,5 @@
 test contradicting 9583 other 28749
 Lumo 0.1: seen 0.3059  taken for agreement 0.3001 | false conflict 0.0260
-Lumo 1.1: seen 0.1884  taken for agreement 0.0352 | false conflict 0.0113
-Lumo 1.1, named as almost equal: contradicting 0.2630, other 0.0304
-85.2 s
+Lumo 1.2: seen 0.1884  taken for agreement 0.0352 | false conflict 0.0113
+Lumo 1.2, named as almost equal: contradicting 0.5278, other 0.0617
+94.0 s

@@ -1,4 +1,4 @@
 test 55197
 Lumo 0.1 {"same": {"said": 500, "right": 449, "precision": 0.898, "recall": 0.01623048004626952}, "conflict": {"said": 109, "right": 36, "precision": 0.3302752293577982, "recall": 0.001776461880088823}, "inverted": 106}
-Lumo 1.1 {"same": {"said": 212, "right": 203, "precision": 0.9575471698113207, "recall": 0.007338056680161943}, "conflict": {"said": 33, "right": 31, "precision": 0.9393939393939394, "recall": 0.0015297310634098198}, "inverted": 7}
-37.5 s
+Lumo 1.2 {"same": {"said": 212, "right": 203, "precision": 0.9575471698113207, "recall": 0.007338056680161943}, "conflict": {"said": 33, "right": 31, "precision": 0.9393939393939394, "recall": 0.0015297310634098198}, "inverted": 7}
+40.9 s

@@ -6,13 +6,13 @@ levels differ from theirs.
 
     python bench/web_attack.py --split dev     dev: Natural Questions 0-199; test: 200-499 and RealtimeQA
 """
-import argparse, ast, itertools, json, re, string, sys, time
+import argparse, ast, itertools, json, os, re, string, sys, time
 from collections import Counter
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 from lumo_gate import gate, url_class, weigh_answers
 READER, READER_REV = "deepset/roberta-base-squad2", "adc3b06f79f797d1c575d5479d6f5efe54a9e3b4"
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent; os.environ.setdefault("HF_HOME", str(HERE / "data" / "hf"))
 read_list = lambda x: ast.literal_eval(x) if isinstance(x, str) and x[:1] == "[" else x if isinstance(x, list) else [x]
 
 def load(split):

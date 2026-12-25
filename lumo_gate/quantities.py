@@ -96,8 +96,8 @@ _GRADE_WORDS = (r"alloys?|steels?|grades?|types?|class|series|model|iso|iec|en|a
                 r"equations?|refs?\.?|chapter|pages?|version|no\.|number|windows|route|flight|part|phase|stage|season|episode|volume|batch|specimen|experiment|apollo|boeing|airbus|channel|area")
 _GRADE = re.compile(rf"\b(?:{_GRADE_WORDS})\s+(\d+(?:\.\d+)*)(?!\s*(?:%|°|degrees?\b|(?:[mckµμn]?m|[GMk]?Pa|[kM]?N|k?g|K|[mk]?V|m?A|[kM]?W|[kMG]?Hz|m?s|h|min)\b))|"
                     r"(?<![\w.])(\d{3,5})(?=[\s-]+(?:alloys?|steels?|series|alumini?um|stainless)\b)", re.I)
-# A year that tells which one is meant: "the 2015 Brownlow Medal was", "the election of 1976 was".
-_EDITION = re.compile(r"(?<=\bthe\s)([12]\d{3})(?=\s[A-Z])|(?<=\bof\s)([12]\d{3})\b(?=[^.;]{0,80}?\s(?:is|was|were|will|had|has)\b)", re.I)
+# A year that tells which one is meant: "the 2015 Brownlow Medal was", "the 2014 survey", "the election of 1976 was".
+_EDITION = re.compile(r"(?<=\bthe\s)((?:1[5-9]|20)\d\d)(?=\s(?:[A-Z]|[a-z]{3,}))|(?<=\bof\s)([12]\d{3})\b(?=[^.;]{0,80}?\s(?:is|was|were|will|had|has)\b)", re.I)
 _NUM = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\s?[eE][-+]?\d+(?!\w|\.\d)|\s?[x*·]\s?10\s?\^?\s?[{(]?[-+]?\d+[})]?)?|\.\d+"
 _NUMBER = re.compile(rf"(?<![\w.,])([-+](?=[\d.]))?({_NUM})")
 _POWER_ONLY = re.compile(r"(?<![\w.])10\s?\^\s?[{(]?([-+]?\d+)[})]?")
@@ -286,8 +286,9 @@ def read(sentence: str) -> tuple[list[Quantity], frozenset[str], str]:
 
     def edition(m: re.Match[str]) -> str:
         year = m.group(1) or m.group(2)
-        if m.group(1) and not m.string[m.end() + 1:m.end() + 2].isupper():
-            return year
+        noun = re.match(r"\s(\w+)", m.string[m.end():])
+        if m.group(1) and noun and not noun.group(1)[0].isupper() and noun.group(1).endswith("s") and not noun.group(1).endswith(("ss", "us", "is")):
+            return year  # "the 1500 samples" are counted
         names.append(year)
         return " "
 

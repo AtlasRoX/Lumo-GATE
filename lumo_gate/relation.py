@@ -108,6 +108,8 @@ def _in_order(text: str) -> str:
     return _OF.sub(r"\2 \1", text)  # "the rate of the reaction" -> "the reaction rate"
 
 
+_LETTER = re.compile(r"\b([A-Za-z][a-z]{2,})\s([A-Z])(?=[\s.,;:)]|$)(?!\.\s?[A-Z])")
+_JOINED = re.compile(r"\b(?:and|or|plus|as well as)\s(?:the\s|an?\s)?([\w-]+)", re.I)
 _TOKEN = re.compile(r"[a-zA-Z][a-zA-Z]+")
 _DETERMINER = frozenset("the a an this that these those its their each every some any both all".split())
 _GOVERNOR = frozenset("is are was were be been being has have had show shows showed exhibit exhibits exhibited remain remains remained become "
@@ -184,6 +186,8 @@ def analyse(sentence: str) -> Statement:
     rest = re.sub(r"\b(?:cannot|never|neither|nor|none|currently|unable|fail(?:s|ed)? to|lack(?:s|ed|ing)?|non-)", " ", rest, flags=re.I)
     plain = " ".join(rest.split())
     rest = _in_order(_COMPARATIVE.sub(lambda m: "more " + _positive(m.group(1)) + " ", rest))
+    # "enzyme A", "vitamin C": a letter after a noun is a name.
+    rest = _LETTER.sub(lambda m: f"{m.group(1)} name{m.group(2).lower()}{m.group(2).lower()}", rest)
     kept = [stem(w) for w in _TOKEN.findall(rest) if (w.lower() not in STOP or w.lower() in _KEEP) and w.lower() != "without"]
     than = None
     parts = re.split(r"\bthan\b" if re.search(r"\bthan\b", rest, re.I) else r"\b(?:before|after)\b", rest, maxsplit=1, flags=re.I)
@@ -330,6 +334,8 @@ def relate_statements(a: Statement, b: Statement, same_overlap: float = SAME_OVE
         if opposite:
             return "conflict" if overlap >= conflict_overlap and extra <= max_extra else "new"
         extras = only_a | only_b
+        if extras & {stem(w) for w in _JOINED.findall(a.plain if only_a else b.plain)}:
+            return "new"  # "made of oak", "made of oak and steel"
         return "same" if overlap >= same_overlap and not extras & (_DIRECTIONAL | _QUALIFIERS) else "new"
     # Other values. When every one of several differs, the two may describe different cases: then nothing else may.
     stated = [p for p in pairs if not p[0].condition]

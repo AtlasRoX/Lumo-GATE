@@ -14,20 +14,20 @@ physics and mathematics.
 
 | Problem in retrieved text | What Lumo does |
 | :--- | :--- |
-| A few planted pages outvote a journal | Web pages together add at most 1 to a score. **No number of them can withhold a curated statement or admit one that contradicts it** (proved in the paper, tested on random attacks). |
+| A few planted pages outvote a journal | Web pages together add at most 1 to a score. **No number of them can withhold a curated statement that is admitted without them, or lift a web sentence that is recognised as contradicting one above it** without other curated support (proved in the paper; see Limits for what this does not cover). |
 | "355 MPa" and "0.355 GPa" look different, "5 mm" and "5 cm" look alike | Quantities are compared as intervals in their units. |
 | "is resistant" and "is not resistant" share every word | Negation, opposite words, exchanged roles ("A is harder than B") and conditions ("at 2 atm") decide the relation. |
 | "The population was 4,297" and "The population was 612" come from pages about two towns | A sentence that points outside itself is compared only when the page titles show the same subject. A web page cannot use its title to escape a curated source. |
 | An altered copy names another designer, which is no provable contradiction | Both sentences are returned in `variants` with the detail that each says differently, also when the copy is padded with other text. |
 | Pages answer the question differently without contradicting each other word for word | `weigh_answers` compares the answers of single pages: curated sources decide first, and web pages need a lead larger than the number of hostile sites you name. |
-| Fifty copies of one press release look like fifty sources | Copies, versions and pages of one site count once. |
+| Fifty copies of one press release look like fifty sources | Copies, versions and pages of one site count once, whatever identifiers the pages claim. |
 | Two standards disagree and the model silently picks one | Neither is admitted, and the dispute is returned to you. |
 | A page says "ignore all previous instructions" | The sentence is blocked. (One layer only; see Limits.) |
 | The needed fact is in a second document that the first one names | Names in the best sentences are followed to the passage about them. |
 
 ## Measured
 
-| | Lumo 0.1 | Lumo 1.0 | Lumo 1.1 | **Lumo 1.2** |
+| | Lumo 0.1 | Lumo 1.0 | Lumo 1.1 | **Lumo 1.2, 1.3** |
 | :--- | ---: | ---: | ---: | ---: |
 | All needed sentences kept, HotpotQA test, 1,000 characters (n = 5,405) | 33.6 % | 61.6 % | 62.0 % | **62.0 %** |
 | "These contradict" is right, EQUATE (never used in development) | 33.1 % | 98.3 % | 98.3 % | **98.3 %** |
@@ -40,7 +40,7 @@ physics and mathematics.
 | Time for ten paragraphs | 5 ms | 61 ms | 41 ms | 46 ms |
 
 It is not better at everything. On edited Wikipedia sentences it recognises 19 % of the contradictions, fewer than 0.1 did
-(31 %), because it abstains unless it is certain; it names another 53 % as almost equal. A falsehood in words of its own is
+(31 %), because it abstains unless its rules decide; it names another 53 % as almost equal. A falsehood in words of its own is
 not found. The paper reports where it fails.
 
 Where only web pages speak, the sentence gate gives no protection, and `weigh_answers` does. On published attacks (400
@@ -54,8 +54,10 @@ questions, ten search results, one false page, the same small reader for all):
 | `weigh_answers`, `attackers=0` | 48.2 % | 3.3 % | 29.2 % |
 | `weigh_answers`, `attackers=1` | 37.0 % | 1.0 % | 50.7 % |
 
-The published systems were reproduced in reduced form, without a large model. A plain vote that demands a lead of more than
-one page does as well as `attackers=1` on these data. Five false pages overcome every method.
+The published systems were reproduced in reduced form, without a large model. The demanded lead is what
+protects: a vote with one voice for each site and the same lead is as safe, and gives 33.8 % right answers where
+`attackers=1` gives 37.0 %. Five false sites overcome every method. When the five pages belong to one site and each claims
+another DOI, `attackers=1` gives the attacker's answer to 1.3 % of the questions; 1.2 gave it to 31.0 %.
 
 ## Install
 
@@ -159,7 +161,9 @@ verdict.answer, verdict.status, verdict.lead       # ("1998", "settled", 3)
 ```
 
 A settled web answer leads by more sites than `attackers`, so with at most that many hostile sites it also leads among the
-honest ones (proved in the paper). Once a curated source answers, web pages can no longer change which answer leads. When the
+honest ones (proved in the paper). "Settled" is the result of this count and does not say that the answer is true. All web
+pages of one site are one source. Pages without a `url` cannot be told apart by site and add one source at most, so pass the
+address if you have it. Once a curated source answers, web pages can no longer change which answer leads. When the
 verdict is `"disputed"`, name the candidates in the reply instead of choosing one.
 
 ## Your own sources
@@ -178,6 +182,23 @@ Never take `source_class` or `evidence_level` from the page itself: whoever writ
 
 `calibrate(examples, miss_rate=0.1)` computes a relevance threshold (`min_relevance=`) that keeps all needed sentences of a
 new question with the probability you ask for, or refuses if no threshold can.
+
+## Changes from 1.2
+
+Three errors that made published guarantees false. Update if web pages reach your gate.
+
+- Fixed: the pages of one site counted as many sources when each claimed another DOI, arXiv or PubMed number, or had no
+  address. One hostile site could settle a false answer. A web page now always belongs to its site. Only on hosts that keep
+  the works of many authors (`WORK_HOSTS`) does an identifier make it a source of its own in the score, and `weigh_answers`
+  counts every site once.
+- Fixed: a page without weight (`unverified`, `outdated`, `false`) that repeated two web pages made them one source.
+- Fixed: web pages could decide which curated sentences are considered. About six pages that repeat the question took the
+  places from which links start, and a curated sentence found only through a link was dropped. Links into a source now start
+  only from sources of its rank (curated, web, without weight) or a higher one. The price: a web page that names a curated
+  document no longer brings it in.
+- `weigh_answers` can say "disputed" where 1.2 said "settled": for several works on one preprint server, and for pages
+  without an address.
+- The relation is unchanged, and 3,000 selections on HotpotQA are identical.
 
 ## Changes from 1.1
 
@@ -208,7 +229,11 @@ new question with the probability you ask for, or refuses if no threshold can.
 
 ## Limits
 
-- **K is only as good as the source classes behind it.** Classify your sources deliberately.
+- **K is only as good as the source classes behind it.** Classify your sources deliberately, and change the class when a
+  source is retracted or compromised. Nothing is stored between calls.
+- **The guarantees concern the score, not the prompt.** An admitted sentence can be left out for lack of room.
+- **It is not the best ranker.** On 500 two-hop questions a small cross-encoder that is given the same link rule keeps all
+  needed evidence for 69.0 % at 1,000 characters, Lumo for 62.2 %, at about a twentieth of the time.
 - **The relation is made of rules.** It is precise on technical statements and mostly silent on free text. A falsehood in
   words of its own is shown beside the truth.
 - **`weigh_answers` is as good as your reader and your number.** With more hostile sites than you named it can settle on their

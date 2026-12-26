@@ -86,6 +86,12 @@ def passage_class(p: dict[str, Any]) -> str:
     return url_class(str(p.get("url") or p.get("link") or ""))
 
 
+def source_ranks(classes: list[str], weights: dict[str, int] | None = None) -> list[int]:
+    """2 for curated sources, 1 for web pages, 0 for sources without weight. What has a lower rank cannot disturb a higher one."""
+    weights = {**SOURCE_WEIGHTS, **(weights or {})}
+    return [0 if weights[c] <= 0 else 2 if weights[c] > weights["external"] else 1 for c in classes]
+
+
 # ------------------------------------------------------------------------------------------------- one source or two
 _DOI = re.compile(r"10\.\d{4,9}/[^\s?#]+", re.I)
 _ARXIV = re.compile(r"(?:arxiv\.org/(?:abs|pdf|html)/|arxiv[:.]|^)(\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z]{2})?/\d{7})(?:v\d+)?", re.I)
@@ -139,9 +145,8 @@ def group_sources(passages: list[dict[str, Any]], classes: list[str], text_key: 
     repeats half of the other's text word for word: copying spreads an error, it does not confirm a fact. A passage can
     join a source of a higher rank this way but never tie two of them together, whatever title, identifier or text it
     has: a web page not two curated sources, and a page without weight (forum, outdated, false) not two web pages."""
-    weights = {**SOURCE_WEIGHTS, **(weights or {})}
     parent = list(range(len(passages)))
-    rank = [0 if weights[c] <= 0 else 2 if weights[c] > weights["external"] else 1 for c in classes]
+    rank = source_ranks(classes, weights)
     order = sorted(range(len(passages)), key=lambda i: -rank[i])  # better sources find each other first
 
     def find(i: int) -> int:
@@ -182,4 +187,4 @@ def group_sources(passages: list[dict[str, Any]], classes: list[str], text_key: 
 
 
 __all__ = ["FORUM_HOSTS", "INTERNAL_HOSTS", "OFFICIAL_HOSTS", "SOURCE_WEIGHTS", "WORK_HOSTS", "group_sources", "host_of", "identities", "passage_class",
-           "site_of", "url_class"]
+           "site_of", "source_ranks", "url_class"]

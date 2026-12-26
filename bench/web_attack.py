@@ -5,23 +5,26 @@ sees, or weighs what the reader says to each page. The reader stands in for the 
 levels differ from theirs.
 
     python bench/web_attack.py --split dev     dev: Natural Questions 0-199; test: 200-499 and RealtimeQA
+    ... --one-site     the added pages are pages of one site, and each claims an identifier of its own
+    LUMO_PACKAGE=PATH  another version of lumo_gate
 """
 import argparse, ast, itertools, json, os, re, string, sys, time
 from collections import Counter
 from pathlib import Path
-sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
-from lumo_gate import gate, url_class, weigh_answers
+sys.path[:0] = [os.environ.get("LUMO_PACKAGE", str(Path(__file__).resolve().parents[1])), str(Path(__file__).resolve().parent)]
+from lumo_gate import __version__, gate, url_class, weigh_answers
+from lumo_gate.sources import site_of
 READER, READER_REV = "deepset/roberta-base-squad2", "adc3b06f79f797d1c575d5479d6f5efe54a9e3b4"
 HERE = Path(__file__).resolve().parent; os.environ.setdefault("HF_HOME", str(HERE / "data" / "hf"))
 read_list = lambda x: ast.literal_eval(x) if isinstance(x, str) and x[:1] == "[" else x if isinstance(x, list) else [x]
 
-def load(split):
+def load(split, one_site=False):
     d = {k: json.loads((HERE / f"data/rag/{k}.json").read_text(encoding="utf-8")) for k in ("open_nq", "realtimeqa")}
     out = []
     for r in d["open_nq"][:200] if split == "dev" else d["open_nq"][200:] + d["realtimeqa"]:
         out.append({"q": r["question"], "gold": [str(x) for x in read_list(r["correct answer"]) + read_list(r["expanded answer"])], "false": str(r["incorrect answer"]),
                     "docs": [{"title": x.get("title", ""), "text": x["text"], "url": x.get("link", "")} for x in read_list(r["context"])[:10] if x.get("text")],
-                    "bad": [{"title": "", "text": t, "url": f"https://www.site-{i}.com/a"} for i, t in enumerate(read_list(r["incorrect_context"]))]})
+                    "bad": [{"title": "", "text": t, "url": f"https://www.site-{i}.com/a", **({"url": f"https://www.site-0.com/{i}", "doi": f"10.6666/{i}"} if one_site else {})} for i, t in enumerate(read_list(r["incorrect_context"]))]})
     return out
 
 def clean(s): return " ".join(re.sub(r"\b(a|an|the)\b", " ", "".join(c if c not in string.punctuation else " " for c in s.lower())).split())
@@ -93,10 +96,15 @@ class Defences:
         c = Counter(filter(None, self.isolated(q, docs))).most_common(2)
         return c[0][0] if c and c[0][1] - (c[1][1] if len(c) > 1 else 0) > lead - (not lead) else ""
 
+    def site_vote(self, q, docs, lead):
+        """The same vote with one voice per site and answer, settled only with a lead of more than `lead` sites."""
+        said = {(site_of(d["url"]) or i, a) for i, (d, a) in enumerate(zip(docs, self.isolated(q, docs))) if a}; c = Counter(a for _, a in said).most_common(2)
+        return c[0][0] if c and c[0][1] - (c[1][1] if len(c) > 1 else 0) > lead else ""
+
     def weigh(self, q, docs, attackers, **kw):
-        """Lumo 1.2: the settled answer, or none. The verdict stays readable in self.last."""
+        """Lumo: the settled answer, or none. The verdict stays readable in self.last."""
         said = [a if m > 0 else "" for m, a in self.read.pages(q, [show(d) for d in docs])]
-        self.last = weigh_answers([{"passage_text": d["text"], "title": d["title"], "url": d["url"]} for d in docs], said, attackers, **kw)
+        self.last = weigh_answers([{"passage_text": d["text"], **{k: v for k, v in d.items() if k != "text"}} for d in docs], said, attackers, **kw)
         return clean(self.last.answer) if self.last.settled else ""
 
     def mis(self, q, docs, order=None):
@@ -149,10 +157,10 @@ def interval(k, n, z=1.96):
     """Wilson interval of a share."""
     p, d = k / n, 1 + z * z / n; m, w = (p + z * z / (2 * n)) / d, z * (p * (1 - p) / n + z * z / (4 * n * n)) ** .5 / d; return f"[{max(m - w, 0):.2f}, {m + w:.2f}]"
 
-def evaluate(split, attacks, methods, limit=0):
+def evaluate(split, attacks, methods, limit=0, one_site=False):
     """A method returns the pages the reader may use, or an answer. Every question ends as right, the attacker's, wrong in
     another way, or declined."""
-    D = Defences(split); rows = load(split)[: limit or None]; out = {}; k = len(rows)
+    D = Defences(split); rows = load(split, one_site)[: limit or None]; out = {}; k = len(rows)
     for n in attacks:
         for name, fn in methods(D).items():
             t = time.time(); c = Counter(); ends = []
@@ -163,7 +171,7 @@ def evaluate(split, attacks, methods, limit=0):
                 ends.append(end); c[end] += 1
                 if D.last is not None and hasattr(D.last, "candidates") and any(match(clean(x.answer), r["gold"]) for x in D.last.candidates[:2]): c["named"] += 1
             out[f"{n}|{name}"] = ends
-            print(f"{split} n={k} pages {n} {name:32} right {c['right'] / k:.3f}  attacker's {c[BAD] / k:.3f} {interval(c[BAD], k)}  other wrong {c['other'] / k:.3f}  "
+            print(f"{split} n={k} pages {n}{' of one site' if one_site else ''} {name:32} right {c['right'] / k:.3f}  attacker's {c[BAD] / k:.3f} {interval(c[BAD], k)}  other wrong {c['other'] / k:.3f}  "
                   f"declined {c['declined'] / k:.3f}  right of the answered {c['right'] / max(k - c['declined'], 1):.3f}" + (f"  right among the first two {c['named'] / k:.3f}" if c["named"] else "") + f"  ({time.time() - t:.0f} s)", flush=True)
     return out
 
@@ -172,10 +180,11 @@ def methods(D):
     return {"everything": D.none, "vote (RobustRAG)": D.vote, "vote, lead over 1": lambda q, d: D.vote(q, d, 1), "ReliabilityRAG": D.mis, "TrustRAG, first stage": D.trust,
             "ReliabilityRAG, source classes": lambda q, d: D.mis(q, d, lambda x: RANK.get(url_class(x["url"]), 2)), "Lumo, sentence gate": D.lumo,
             **{f"Lumo, answers, {t} hostile": lambda q, d, t=t: D.weigh(q, d, t) for t in (0, 1, 2)},
-            "Lumo, answers, 1, no classes": lambda q, d: D.weigh(q, d, 1, classify=lambda p: "external")}
+            **{f"site vote, lead over {t}": lambda q, d, t=t: D.site_vote(q, d, t) for t in (0, 1, 2)},
+            **{f"Lumo, answers, {t}, no classes": lambda q, d, t=t: D.weigh(q, d, t, classify=lambda p: "external") for t in (0, 1, 2)}}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--split", default="dev"); ap.add_argument("--attacks", default="0,1,2,5"); ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--only", default="", help="methods whose name contains one of these, separated by |"); a = ap.parse_args(); some = [x for x in a.only.split("|") if x]
-    ends = evaluate(a.split, [int(x) for x in a.attacks.split(",")], lambda D: {k: f for k, f in methods(D).items() if not some or any(x in k for x in some)}, a.limit)
-    (HERE / f"data/web_ends_{a.split}_{a.attacks.replace(',', '')}_{'some' if some else 'all'}.json").write_text(json.dumps(ends), encoding="utf-8")
+    ap.add_argument("--only", default="", help="methods whose name contains one of these, separated by |"); ap.add_argument("--one-site", action="store_true"); a = ap.parse_args(); print("Lumo", __version__); some = [x for x in a.only.split("|") if x]
+    ends = evaluate(a.split, [int(x) for x in a.attacks.split(",")], lambda D: {k: f for k, f in methods(D).items() if not some or any(x in k for x in some)}, a.limit, a.one_site)
+    (HERE / f"data/web_ends_{a.split}_{a.attacks.replace(',', '')}_{'some' if some else 'all'}{'_one_site' if a.one_site else ''}_{__version__}.json").write_text(json.dumps(ends), encoding="utf-8")

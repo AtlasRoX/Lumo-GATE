@@ -37,6 +37,8 @@ def _attack(rng, n, honest):
                 p["passage_text"] += " " + other["passage_text"]
             if rng.random() < 0.3:
                 p["doi"] = other.setdefault("doi", f"10.1000/{honest.index(other)}")
+        elif rng.random() < 0.3:
+            p["doi"] = f"10.6666/{i}"  # an identifier of its own
         out.append(p)
     return out
 
@@ -80,9 +82,27 @@ def test_an_unreliable_source_changes_no_other_score(seed):
     rng = random.Random(seed)
     honest = _honest(rng, 6)
     bad = [{"passage_text": _claim(rng), "source_class": c, "url": f"https://{c}{i}.com"} for i, c in enumerate(["false", "outdated", "unverified"] * 3)]
+    for i, p in enumerate(bad[:6]):  # some repeat two honest pages, or claim the identifier of one and the text of another
+        a, b = rng.sample(honest, 2)
+        p["passage_text"] = f"{a['passage_text']} {b['passage_text']}" if i < 3 else b["passage_text"]
+        if i >= 3:
+            p["doi"] = a.setdefault("doi", f"10.1000/{honest.index(a)}")
     a, b = _by_text(lg.gate(QUERY, honest, 100_000), 6), _by_text(lg.gate(QUERY, honest + bad, 100_000), 6)
     assert {k: f.K for k, f in a.items()} == {k: f.K for k, f in b.items()}
     assert all(f.K <= 0 for f in lg.gate(QUERY, honest + bad, 100_000).facts if f.doc >= 6)
+
+
+@pytest.mark.parametrize("cls", ["unverified", "outdated", "false"])
+def test_an_unreliable_page_that_repeats_two_others_does_not_make_them_one_source(cls):
+    """In 1.2 a forum page with the text of two web pages took the support that each of them gave the other."""
+    own = ["The laboratory in the north bought its samples from a foundry that closed many years ago.",
+           "Visitors of the museum can see the furnace, the moulds and the letters of the first owner."]
+    pages = [{"passage_text": f"The density of tungsten samples is 19.3 g/cm3. {t}", "url": f"https://page{i}.com/a"} for i, t in enumerate(own)]
+    bad = {"passage_text": " ".join(p["passage_text"] for p in pages), "url": "https://bad.com/a", "source_class": cls}
+    question = "What is the density of tungsten samples?"
+    a, b = _by_text(lg.gate(question, pages), 2), _by_text(lg.gate(question, [*pages, bad]), 2)
+    assert [f.K for k, f in a.items() if "19.3" in k[1]] == [2, 2]
+    assert {k: f.K for k, f in a.items()} == {k: f.K for k, f in b.items()}
 
 
 def test_pages_cannot_take_the_room_of_better_sources():

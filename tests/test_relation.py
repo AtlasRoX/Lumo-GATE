@@ -93,6 +93,22 @@ def test_copies_and_versions_are_one_source():
     assert len(set(group_sources(ps, ["external"] * 2)[0])) == 1
 
 
+def test_an_identifier_does_not_make_a_web_page_a_source_of_its_own():
+    farm = [{"passage_text": f"Text {i}.", "url": f"https://farm.com/{i}", "doi": f"10.1234/{i}"} for i in range(3)]
+    assert len(set(group_sources(farm, ["external"] * 3)[0])) == 1
+    works = [{"passage_text": f"Text {i}.", "url": f"https://arxiv.org/abs/2401.0000{i}"} for i in range(3)]
+    assert len(set(group_sources(works, ["external"] * 3)[0])) == 3
+    assert len(set(group_sources(farm, ["internal"] * 3)[0])) == 3  # the caller vouches for these
+
+
+def test_a_page_without_weight_cannot_tie_two_web_pages_together():
+    words = [" ".join(f"{w}{k}" for k in range(12)) for w in ("alpha", "beta")]
+    ps = [{"passage_text": words[0], "url": "https://a.com/1"}, {"passage_text": words[1], "url": "https://b.org/2"}]
+    for cls in ("unverified", "outdated", "false"):
+        groups, _ = group_sources([*ps, {"passage_text": " ".join(words), "url": "https://c.net/3"}], ["external", "external", cls])
+        assert groups[0] != groups[1] and groups[2] in groups[:2]
+
+
 def test_a_web_page_cannot_tie_two_curated_sources_together():
     ps = [{"passage_text": "A.", "doi": "10.1000/a"}, {"passage_text": "B.", "doi": "10.1000/b"},
           {"passage_text": "C.", "doi": "10.1000/a", "arxiv_id": "2401.01234", "url": "https://doi.org/10.1000/b"}]

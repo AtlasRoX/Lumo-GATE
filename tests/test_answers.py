@@ -65,11 +65,37 @@ def test_unreliable_sources_and_missing_answers_do_not_count():
         weigh_answers([_web(0)], [])
 
 
+@pytest.mark.parametrize("claim", [
+    lambda i: {"doi": f"10.1234/paper{i}"}, lambda i: {"arxiv_id": f"2401.0000{i}"}, lambda i: {"pmid": f"100{i}"},
+    lambda i: {"url": f"https://www.farm.com/doi.org/10.1234/paper{i}"}, lambda i: {"url": f"https://a{i}.farm.com/arxiv.org/abs/2401.0000{i}"},
+    lambda i: {"url": ""}, lambda i: {"url": "", "doi": f"10.1234/paper{i}"},
+])
+def test_one_site_stays_one_source_whatever_its_pages_claim(claim):
+    """1.2 counted each claimed identifier as a source, and four pages of one site settled a false answer against two sites."""
+    farm = [{"passage_text": f"Text number {i}", "url": f"https://www.farm.com/{i}", **claim(i)} for i in range(4)]
+    v = weigh_answers([_web(0), _web(1), *farm], ["1998", "1998"] + ["2001"] * 4, attackers=1)
+    assert not v.settled
+    assert next(c for c in v.candidates if c.answer == "2001").sources == 1
+
+
+def test_a_page_without_an_address_adds_nothing_to_sites_that_are_known():
+    v = weigh_answers([_web(0), _web(1), {"passage_text": "A page of an unknown site."}], ["1998"] * 3, attackers=1)
+    assert v.lead == 2 and v.settled
+
+
+def test_a_page_without_weight_cannot_tie_the_sites_of_an_answer_together():
+    words = [" ".join(f"{w}{k}" for k in range(12)) for w in ("alpha", "beta", "gamma")]
+    pages = [_web(i, words[i]) for i in range(3)]
+    forum = {"passage_text": " ".join(words), "url": "https://www.reddit.com/r/x"}
+    assert weigh_answers([*pages, forum], ["1998", "1998", "1998", ""], attackers=2).settled
+
+
 ANSWERS = ["1998", "2001", "2001 or 2002", "in 1998", "355 MPa", "0.355 GPa", "Smith", ""]
 
 
 def test_a_settled_web_answer_leads_among_the_honest_sites_too():
-    """The guarantee, against attackers who also claim the titles and copy the text of honest pages to tie them together."""
+    """The guarantee, against attackers who also claim titles and identifiers, leave out addresses and copy the text of
+    honest pages to tie them together."""
     rng, settled = random.Random(5), 0
     for _ in range(1500):
         t = rng.randint(0, 3)
@@ -77,9 +103,12 @@ def test_a_settled_web_answer_leads_among_the_honest_sites_too():
         said = [rng.choice(ANSWERS) for _ in honest]
         bad, bad_said = [], []
         for site in range(rng.randint(0, t)):
-            for page in range(rng.randint(1, 3)):
-                bad.append({"passage_text": " ".join(p["passage_text"] for p in rng.sample(honest, min(2, len(honest)))), "title": rng.choice(honest)["title"],
-                            "url": f"https://www.hostile{site}.com/{page}"})
+            for page in range(rng.randint(1, 4)):
+                own = f"{site}{page}"
+                bad.append({"passage_text": rng.choice([" ".join(p["passage_text"] for p in rng.sample(honest, min(2, len(honest)))), f"Own text {own}"]),
+                            "title": rng.choice([rng.choice(honest)["title"], ""]), "url": f"https://www.hostile{site}.com/{page}",
+                            **rng.choice([{}, {"doi": f"10.6666/{own}"}, {"arxiv_id": f"2401.000{own}"}, {"url": f"https://hostile{site}.com/doi.org/10.6666/{own}"},
+                                          {"url": ""}, {"url": "", "doi": f"10.6666/{own}"}])})
                 bad_said.append(rng.choice(ANSWERS))
         v = weigh_answers(honest + bad, said + bad_said, attackers=t)
         if not v.settled:

@@ -314,7 +314,7 @@ def gate(query: str, passages: list[dict[str, Any]], budget_chars: int = 6000, t
                        bm25_k1, bm25_b)
     # Relevance is measured against the best sentence of the same class or a better one: a page cannot raise the bar for others.
     top = {c: max((sc for (i, _, _), sc in zip(raw, scores, strict=True) if weights[classes[i]] >= weights[c]), default=0.0) for c in set(classes)}
-    sources, result.copies = group_sources(passages, classes, text_key)
+    sources, result.copies = group_sources(passages, classes, text_key, weights)
     boost = rank_boost or {}
     facts = [Fact(doc=i, source=sources[i], text=s, position=pos, score=sc, cls=classes[i])
              for (i, pos, s), sc in zip(raw, scores, strict=True) if sc > 0 and sc >= min_relevance * top[classes[i]]]

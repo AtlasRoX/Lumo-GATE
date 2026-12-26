@@ -1,3 +1,4 @@
 81c088e feat: comparatives, irregular verbs and numbered parts; final freeze of the rules of 1.0
 7b64019 fix: editions, added parts and lettered names; final freeze of the rules of 1.1
 09e4c95 feat: 1.2 names edited copies and weighs the answers of single pages; final freeze of the rules of 1.2
+c794df7 fix: 1.3 counts one site once whatever its pages claim, and a page without weight joins no two sources; final freeze of the rules of 1.3

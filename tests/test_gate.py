@@ -71,7 +71,7 @@ def test_an_explicit_source_class_and_a_custom_classifier_are_used():
 
 @pytest.mark.parametrize("url,expected", [
     ("https://www.nist.gov/pml/fundamental-physical-constants", "official"),
-    ("https://physics.mit.edu/notes", "internal"),
+    ("https://physics.mit.edu/notes", "external"),
     ("https://doi.org/10.1103/PhysRev.47.777", "internal"),
     ("https://stackoverflow.com/questions/1", "unverified"),
     ("https://example.com/blog", "external"),

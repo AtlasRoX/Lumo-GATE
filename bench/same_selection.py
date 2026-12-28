@@ -1,5 +1,5 @@
 """Do two versions of the gate select the same evidence? Prints a hash of every sentence kept for 1,000 HotpotQA test
-questions at three budgets. Lumo 1.1, 1.2 and 1.3 give the same hash, so results that rest on the selection hold for all three.
+questions at three budgets. Lumo 1.1 to 1.4 give the same hash, so results that rest on the selection hold for all four.
 
     python bench/same_selection.py [--package PATH of another version of lumo_gate]
 """

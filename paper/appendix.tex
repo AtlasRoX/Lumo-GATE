@@ -1,6 +1,6 @@
 \appendix
 \section{Reproduction}
-The code is at \url{https://github.com/AtlasRoX/Lumo-GATE}. \texttt{python bench/fetch.py} downloads the public data and compares every file with the SHA-256 sum of the version used here. Each experiment is one script in \texttt{bench/}, and its output is stored in \texttt{bench/results/}. The history of the repository contains the seven freezes, so the order of development and scoring can be checked. The neural models are pinned to a commit in \texttt{bench/neural.py} and \texttt{bench/web\_attack.py}.
+The code is at \url{https://github.com/AtlasRoX/Lumo-GATE}. \texttt{python bench/fetch.py} downloads the public data and compares every file with the SHA-256 sum of the version used here. Each experiment is one script in \texttt{bench/}, and its output is stored in \texttt{bench/results/}. The history of the repository contains the eight freezes, so the order of development and scoring can be checked. The neural models are pinned to a commit in \texttt{bench/neural.py} and \texttt{bench/web\_attack.py}.
 
 \begin{center}\small\begin{tabular}{ll}\toprule
 Result & Script\\\midrule
@@ -19,7 +19,7 @@ Attacks & \texttt{attack\_real.py}, \texttt{attack\_curve.py}, \texttt{random\_a
 Figure~\ref{fig:web}, Table~\ref{tab:sites}, paired differences & \texttt{web\_attack.py -{}-split test}, \texttt{web\_paired.py}\\
 Many pages of one site & \texttt{web\_attack.py -{}-split test -{}-one-site}\\
 Second opinion, same selection & \texttt{second\_opinion.py}, \texttt{same\_selection.py}\\
-Injections & \texttt{injection.py}\\
+Table~\ref{tab:screen} & \texttt{injection.py -{}-split test}\\
 Calibration & \texttt{conformal.py}, \texttt{conformal\_draws.py}\\
 Table~\ref{tab:ablation} & \texttt{ablation.py}\\\bottomrule
 \end{tabular}\end{center}

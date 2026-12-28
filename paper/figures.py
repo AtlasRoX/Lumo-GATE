@@ -13,7 +13,7 @@ plt.rcParams.update({"font.family": "serif", "font.serif": ["STIXGeneral"], "mat
 
 def attack():
     d = json.loads((R / "attack_curve.json").read_text()); fig, ax = plt.subplots(figsize=(4.6, 2.5))
-    for name, color in (("Lumo 0.1", ORANGE), ("Lumo 1.3", BLUE)):
+    for name, color in (("Lumo 0.1", ORANGE), ("Lumo 1.4", BLUE)):
         x, y = zip(*d[name]); ax.plot(x, [100 * v for v in y], color=color, lw=2, marker="o", ms=5, mec=INK, mew=.7, clip_on=False, zorder=3)
         ax.annotate(name, (x[-1], 100 * y[-1]), xytext=(0, 7), textcoords="offset points", ha="right", color=INK)
     ax.set(xlabel="web sites that publish the contradicting version", ylabel="curated statements lost (%)", ylim=(0, 40), xlim=(0, 20.5), xticks=[1, 2, 3, 5, 10, 20])

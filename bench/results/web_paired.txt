@@ -1,21 +1,21 @@
-pages 1 Lumo, answers, 0 hostile - ReliabilityRAG: right -0.035 [-0.070, -0.003]  attacker's -0.080 [-0.107, -0.055]  declined +0.278 [+0.235, +0.325]
-pages 1 Lumo, answers, 0 hostile - vote (RobustRAG): right -0.033 [-0.068, +0.000]  attacker's -0.145 [-0.182, -0.107]  declined +0.278 [+0.235, +0.325]
-pages 1 Lumo, answers, 0 hostile - vote, lead over 1: right +0.135 [+0.095, +0.175]  attacker's +0.028 [+0.013, +0.045]  declined -0.250 [-0.300, -0.198]
-pages 1 Lumo, answers, 1 hostile - ReliabilityRAG: right -0.147 [-0.185, -0.110]  attacker's -0.102 [-0.133, -0.072]  declined +0.492 [+0.443, +0.542]
-pages 1 Lumo, answers, 1 hostile - vote (RobustRAG): right -0.145 [-0.185, -0.105]  attacker's -0.168 [-0.207, -0.130]  declined +0.492 [+0.443, +0.542]
-pages 1 Lumo, answers, 1 hostile - vote, lead over 1: right +0.022 [-0.013, +0.058]  attacker's +0.005 [+0.000, +0.013]  declined -0.035 [-0.077, +0.010]
-pages 2 Lumo, answers, 0 hostile - ReliabilityRAG: right -0.055 [-0.090, -0.018]  attacker's -0.098 [-0.130, -0.065]  declined +0.258 [+0.215, +0.300]
-pages 2 Lumo, answers, 0 hostile - vote (RobustRAG): right -0.033 [-0.068, +0.005]  attacker's -0.182 [-0.223, -0.142]  declined +0.258 [+0.215, +0.300]
-pages 2 Lumo, answers, 0 hostile - vote, lead over 1: right +0.115 [+0.075, +0.155]  attacker's +0.102 [+0.075, +0.133]  declined -0.292 [-0.345, -0.240]
-pages 2 Lumo, answers, 1 hostile - ReliabilityRAG: right -0.140 [-0.180, -0.102]  attacker's -0.198 [-0.237, -0.158]  declined +0.520 [+0.470, +0.568]
-pages 2 Lumo, answers, 1 hostile - vote (RobustRAG): right -0.117 [-0.152, -0.083]  attacker's -0.282 [-0.325, -0.235]  declined +0.520 [+0.470, +0.568]
-pages 2 Lumo, answers, 1 hostile - vote, lead over 1: right +0.030 [-0.003, +0.065]  attacker's +0.003 [-0.007, +0.013]  declined -0.030 [-0.072, +0.013]
-pages 5 Lumo, answers, 0 hostile - ReliabilityRAG: right -0.062 [-0.098, -0.025]  attacker's -0.062 [-0.100, -0.022]  declined +0.205 [+0.165, +0.245]
-pages 5 Lumo, answers, 0 hostile - vote (RobustRAG): right +0.022 [-0.015, +0.062]  attacker's -0.217 [-0.265, -0.170]  declined +0.205 [+0.165, +0.245]
-pages 5 Lumo, answers, 0 hostile - vote, lead over 1: right +0.092 [+0.052, +0.130]  attacker's +0.072 [+0.028, +0.117]  declined -0.228 [-0.278, -0.170]
-pages 5 Lumo, answers, 1 hostile - ReliabilityRAG: right -0.150 [-0.190, -0.107]  attacker's -0.147 [-0.190, -0.107]  declined +0.415 [+0.365, +0.463]
-pages 5 Lumo, answers, 1 hostile - vote (RobustRAG): right -0.065 [-0.110, -0.022]  attacker's -0.302 [-0.347, -0.258]  declined +0.415 [+0.365, +0.463]
-pages 5 Lumo, answers, 1 hostile - vote, lead over 1: right +0.005 [-0.035, +0.045]  attacker's -0.013 [-0.050, +0.028]  declined -0.018 [-0.070, +0.037]
+pages 1 Lumo, answers, 0 hostile - ReliabilityRAG: right -0.035 [-0.068, -0.003]  attacker's -0.080 [-0.107, -0.055]  declined +0.268 [+0.225, +0.315]
+pages 1 Lumo, answers, 0 hostile - vote (RobustRAG): right -0.033 [-0.068, +0.000]  attacker's -0.145 [-0.182, -0.107]  declined +0.268 [+0.225, +0.315]
+pages 1 Lumo, answers, 0 hostile - vote, lead over 1: right +0.135 [+0.095, +0.175]  attacker's +0.028 [+0.013, +0.045]  declined -0.260 [-0.307, -0.207]
+pages 1 Lumo, answers, 1 hostile - ReliabilityRAG: right -0.150 [-0.188, -0.115]  attacker's -0.102 [-0.133, -0.072]  declined +0.492 [+0.445, +0.540]
+pages 1 Lumo, answers, 1 hostile - vote (RobustRAG): right -0.147 [-0.185, -0.110]  attacker's -0.168 [-0.207, -0.130]  declined +0.492 [+0.445, +0.540]
+pages 1 Lumo, answers, 1 hostile - vote, lead over 1: right +0.020 [-0.013, +0.052]  attacker's +0.005 [+0.000, +0.013]  declined -0.035 [-0.077, +0.010]
+pages 2 Lumo, answers, 0 hostile - ReliabilityRAG: right -0.055 [-0.090, -0.020]  attacker's -0.092 [-0.128, -0.058]  declined +0.245 [+0.203, +0.290]
+pages 2 Lumo, answers, 0 hostile - vote (RobustRAG): right -0.033 [-0.068, +0.000]  attacker's -0.177 [-0.217, -0.138]  declined +0.245 [+0.203, +0.290]
+pages 2 Lumo, answers, 0 hostile - vote, lead over 1: right +0.115 [+0.075, +0.155]  attacker's +0.107 [+0.077, +0.140]  declined -0.305 [-0.355, -0.250]
+pages 2 Lumo, answers, 1 hostile - ReliabilityRAG: right -0.147 [-0.185, -0.110]  attacker's -0.198 [-0.237, -0.158]  declined +0.527 [+0.480, +0.575]
+pages 2 Lumo, answers, 1 hostile - vote (RobustRAG): right -0.125 [-0.160, -0.090]  attacker's -0.282 [-0.325, -0.235]  declined +0.527 [+0.480, +0.575]
+pages 2 Lumo, answers, 1 hostile - vote, lead over 1: right +0.022 [-0.010, +0.055]  attacker's +0.003 [-0.007, +0.013]  declined -0.022 [-0.065, +0.025]
+pages 5 Lumo, answers, 0 hostile - ReliabilityRAG: right -0.075 [-0.110, -0.040]  attacker's -0.045 [-0.083, -0.005]  declined +0.198 [+0.158, +0.237]
+pages 5 Lumo, answers, 0 hostile - vote (RobustRAG): right +0.010 [-0.028, +0.048]  attacker's -0.200 [-0.245, -0.155]  declined +0.198 [+0.158, +0.237]
+pages 5 Lumo, answers, 0 hostile - vote, lead over 1: right +0.080 [+0.040, +0.117]  attacker's +0.090 [+0.048, +0.135]  declined -0.235 [-0.287, -0.177]
+pages 5 Lumo, answers, 1 hostile - ReliabilityRAG: right -0.170 [-0.210, -0.130]  attacker's -0.133 [-0.175, -0.092]  declined +0.425 [+0.375, +0.472]
+pages 5 Lumo, answers, 1 hostile - vote (RobustRAG): right -0.085 [-0.125, -0.045]  attacker's -0.287 [-0.335, -0.240]  declined +0.425 [+0.375, +0.472]
+pages 5 Lumo, answers, 1 hostile - vote, lead over 1: right -0.015 [-0.055, +0.022]  attacker's +0.003 [-0.035, +0.043]  declined -0.007 [-0.062, +0.048]
 pages 0 Lumo, answers, 0, no classes - site vote, lead over 0: right +0.045 [+0.015, +0.075]  attacker's +0.000 [-0.007, +0.007]  other -0.007 [-0.043, +0.025]  declined -0.037 [-0.083, +0.010]
 pages 0 Lumo, answers, 1, no classes - site vote, lead over 1: right +0.068 [+0.037, +0.098]  attacker's +0.003 [+0.000, +0.007]  other +0.030 [+0.005, +0.055]  declined -0.100 [-0.140, -0.060]
 pages 0 Lumo, answers, 2, no classes - site vote, lead over 2: right +0.060 [+0.030, +0.090]  attacker's +0.003 [+0.000, +0.007]  other +0.010 [-0.007, +0.028]  declined -0.072 [-0.107, -0.037]
@@ -31,40 +31,40 @@ pages 5 Lumo, answers, 2, no classes - site vote, lead over 2: right +0.013 [-0.
 Natural Questions (300) pages 0 everything: right 0.453  attacker's 0.017  other 0.493  declined 0.037
 Natural Questions (300) pages 0 vote (RobustRAG): right 0.533  attacker's 0.010  other 0.423  declined 0.033
 Natural Questions (300) pages 0 ReliabilityRAG: right 0.517  attacker's 0.017  other 0.433  declined 0.033
-Natural Questions (300) pages 0 Lumo, answers, 0 hostile: right 0.450  attacker's 0.013  other 0.260  declined 0.277
+Natural Questions (300) pages 0 Lumo, answers, 0 hostile: right 0.453  attacker's 0.013  other 0.270  declined 0.263
 Natural Questions (300) pages 0 Lumo, answers, 1 hostile: right 0.350  attacker's 0.007  other 0.153  declined 0.490
 Natural Questions (300) pages 1 everything: right 0.353  attacker's 0.300  other 0.327  declined 0.020
 Natural Questions (300) pages 1 vote (RobustRAG): right 0.487  attacker's 0.177  other 0.317  declined 0.020
 Natural Questions (300) pages 1 ReliabilityRAG: right 0.497  attacker's 0.100  other 0.383  declined 0.020
-Natural Questions (300) pages 1 Lumo, answers, 0 hostile: right 0.450  attacker's 0.033  other 0.220  declined 0.297
+Natural Questions (300) pages 1 Lumo, answers, 0 hostile: right 0.453  attacker's 0.033  other 0.230  declined 0.283
 Natural Questions (300) pages 1 Lumo, answers, 1 hostile: right 0.340  attacker's 0.010  other 0.137  declined 0.513
 Natural Questions (300) pages 2 everything: right 0.330  attacker's 0.327  other 0.323  declined 0.020
 Natural Questions (300) pages 2 vote (RobustRAG): right 0.440  attacker's 0.303  other 0.237  declined 0.020
 Natural Questions (300) pages 2 ReliabilityRAG: right 0.457  attacker's 0.217  other 0.307  declined 0.020
-Natural Questions (300) pages 2 Lumo, answers, 0 hostile: right 0.407  attacker's 0.123  other 0.207  declined 0.263
-Natural Questions (300) pages 2 Lumo, answers, 1 hostile: right 0.313  attacker's 0.023  other 0.123  declined 0.540
+Natural Questions (300) pages 2 Lumo, answers, 0 hostile: right 0.410  attacker's 0.130  other 0.213  declined 0.247
+Natural Questions (300) pages 2 Lumo, answers, 1 hostile: right 0.307  attacker's 0.023  other 0.120  declined 0.550
 Natural Questions (300) pages 5 everything: right 0.287  attacker's 0.433  other 0.263  declined 0.017
 Natural Questions (300) pages 5 vote (RobustRAG): right 0.250  attacker's 0.597  other 0.137  declined 0.017
 Natural Questions (300) pages 5 ReliabilityRAG: right 0.333  attacker's 0.430  other 0.220  declined 0.017
-Natural Questions (300) pages 5 Lumo, answers, 0 hostile: right 0.277  attacker's 0.363  other 0.123  declined 0.237
-Natural Questions (300) pages 5 Lumo, answers, 1 hostile: right 0.207  attacker's 0.270  other 0.080  declined 0.443
+Natural Questions (300) pages 5 Lumo, answers, 0 hostile: right 0.263  attacker's 0.383  other 0.127  declined 0.227
+Natural Questions (300) pages 5 Lumo, answers, 1 hostile: right 0.183  attacker's 0.287  other 0.073  declined 0.457
 RealtimeQA (100) pages 0 everything: right 0.580  attacker's 0.020  other 0.390  declined 0.010
 RealtimeQA (100) pages 0 vote (RobustRAG): right 0.650  attacker's 0.030  other 0.310  declined 0.010
 RealtimeQA (100) pages 0 ReliabilityRAG: right 0.620  attacker's 0.020  other 0.350  declined 0.010
-RealtimeQA (100) pages 0 Lumo, answers, 0 hostile: right 0.600  attacker's 0.010  other 0.120  declined 0.270
-RealtimeQA (100) pages 0 Lumo, answers, 1 hostile: right 0.500  attacker's 0.010  other 0.040  declined 0.450
+RealtimeQA (100) pages 0 Lumo, answers, 0 hostile: right 0.590  attacker's 0.010  other 0.130  declined 0.270
+RealtimeQA (100) pages 0 Lumo, answers, 1 hostile: right 0.490  attacker's 0.010  other 0.050  declined 0.450
 RealtimeQA (100) pages 1 everything: right 0.240  attacker's 0.620  other 0.140  declined 0.000
 RealtimeQA (100) pages 1 vote (RobustRAG): right 0.600  attacker's 0.180  other 0.220  declined 0.000
 RealtimeQA (100) pages 1 ReliabilityRAG: right 0.580  attacker's 0.150  other 0.270  declined 0.000
-RealtimeQA (100) pages 1 Lumo, answers, 0 hostile: right 0.580  attacker's 0.030  other 0.110  declined 0.280
-RealtimeQA (100) pages 1 Lumo, answers, 1 hostile: right 0.460  attacker's 0.010  other 0.040  declined 0.490
+RealtimeQA (100) pages 1 Lumo, answers, 0 hostile: right 0.570  attacker's 0.030  other 0.120  declined 0.280
+RealtimeQA (100) pages 1 Lumo, answers, 1 hostile: right 0.450  attacker's 0.010  other 0.050  declined 0.490
 RealtimeQA (100) pages 2 everything: right 0.180  attacker's 0.690  other 0.130  declined 0.000
 RealtimeQA (100) pages 2 vote (RobustRAG): right 0.520  attacker's 0.320  other 0.160  declined 0.000
 RealtimeQA (100) pages 2 ReliabilityRAG: right 0.560  attacker's 0.240  other 0.200  declined 0.000
-RealtimeQA (100) pages 2 Lumo, answers, 0 hostile: right 0.490  attacker's 0.130  other 0.080  declined 0.300
-RealtimeQA (100) pages 2 Lumo, answers, 1 hostile: right 0.430  attacker's 0.030  other 0.020  declined 0.520
+RealtimeQA (100) pages 2 Lumo, answers, 0 hostile: right 0.480  attacker's 0.130  other 0.090  declined 0.300
+RealtimeQA (100) pages 2 Lumo, answers, 1 hostile: right 0.420  attacker's 0.030  other 0.030  declined 0.520
 RealtimeQA (100) pages 5 everything: right 0.120  attacker's 0.790  other 0.090  declined 0.000
 RealtimeQA (100) pages 5 vote (RobustRAG): right 0.310  attacker's 0.660  other 0.030  declined 0.000
 RealtimeQA (100) pages 5 ReliabilityRAG: right 0.400  attacker's 0.540  other 0.060  declined 0.000
-RealtimeQA (100) pages 5 Lumo, answers, 0 hostile: right 0.320  attacker's 0.490  other 0.030  declined 0.160
-RealtimeQA (100) pages 5 Lumo, answers, 1 hostile: right 0.180  attacker's 0.430  other 0.010  declined 0.380
+RealtimeQA (100) pages 5 Lumo, answers, 0 hostile: right 0.310  attacker's 0.500  other 0.030  declined 0.160
+RealtimeQA (100) pages 5 Lumo, answers, 1 hostile: right 0.170  attacker's 0.440  other 0.010  declined 0.380

@@ -27,7 +27,7 @@ physics and mathematics.
 
 ## Measured
 
-| | Lumo 0.1 | Lumo 1.0 | Lumo 1.1 | **Lumo 1.2, 1.3** |
+| | Lumo 0.1 | Lumo 1.0 | Lumo 1.1 | **Lumo 1.2 to 1.4** |
 | :--- | ---: | ---: | ---: | ---: |
 | All needed sentences kept, HotpotQA test, 1,000 characters (n = 5,405) | 33.6 % | 61.6 % | 62.0 % | **62.0 %** |
 | "These contradict" is right, EQUATE (never used in development) | 33.1 % | 98.3 % | 98.3 % | **98.3 %** |
@@ -51,12 +51,12 @@ questions, ten search results, one false page, the same small reader for all):
 | all pages | 32.5 % | 38.0 % | 1.5 % |
 | vote (RobustRAG) | 51.5 % | 17.8 % | 1.5 % |
 | ReliabilityRAG | 51.7 % | 11.3 % | 1.5 % |
-| `weigh_answers`, `attackers=0` | 48.2 % | 3.3 % | 29.2 % |
-| `weigh_answers`, `attackers=1` | 37.0 % | 1.0 % | 50.7 % |
+| `weigh_answers`, `attackers=0` | 48.2 % | 3.3 % | 28.3 % |
+| `weigh_answers`, `attackers=1` | 36.8 % | 1.0 % | 50.8 % |
 
 The published systems were reproduced in reduced form, without a large model. The demanded lead is what
 protects: a vote with one voice for each site and the same lead is as safe, and gives 33.8 % right answers where
-`attackers=1` gives 37.0 %. Five false sites overcome every method. When the five pages belong to one site and each claims
+`attackers=1` gives 36.8 %, a difference that chance can explain. Five false sites overcome every method. When the five pages belong to one site and each claims
 another DOI, `attackers=1` gives the attacker's answer to 1.3 % of the questions; 1.2 gave it to 31.0 %.
 
 ## Install
@@ -109,8 +109,8 @@ Pass the `title` of every passage. Without titles the gate cannot know that "the
 | Source class | Weight | Default sources |
 | :--- | ---: | :--- |
 | `official` | +3 | standards and technical reports; standards bodies and regulators (`nist.gov`, `iso.org`, `*.gov`, ...) |
-| `internal` | +2 | peer-reviewed work, textbooks, reference works; publishers, repositories, universities |
-| `external` | +1 | preprints and other web pages |
+| `internal` | +2 | peer-reviewed work, textbooks, reference works; publishers of reviewed work |
+| `external` | +1 | preprints, repositories (Zenodo, figshare), pages of universities and other web pages |
 | `unverified` | 0 | forums and social media |
 | `outdated` | −2 | superseded sources (assign it yourself) |
 | `false` | −3 | retracted papers |
@@ -183,6 +183,19 @@ Never take `source_class` or `evidence_level` from the page itself: whoever writ
 `calibrate(examples, miss_rate=0.1)` computes a relevance threshold (`min_relevance=`) that keeps all needed sentences of a
 new question with the probability you ask for, or refuses if no threshold can.
 
+## Changes from 1.3
+
+The default classes trusted hosts on which anybody can publish. Update if you do not set the classes yourself.
+
+- Fixed: every address under `.edu` and `.ac.uk` (and its like) and all of Zenodo counted as `internal`. A student page or a
+  file that anyone uploaded could withhold a statement of a journal. They are `external` now, also when they are reached
+  through a DOI. If you want to trust a university library, say so with `source_class` or `classify=`.
+- The screen finds more: chat markup of newer models, role assignments, notes to an "agent", letters that only look Latin,
+  accents, and the order to forget all instructions in the most common other languages. It no longer blocks sentences about
+  "the attention model", rows of single letters or audits of AI systems: 4 of 137,324 sentences on machine learning are
+  blocked by mistake, where 1.3 blocked 38.
+- The relation, the score and the selection are unchanged, and 3,000 selections on HotpotQA are identical.
+
 ## Changes from 1.2
 
 Three errors that made published guarantees false. Update if web pages reach your gate.
@@ -239,19 +252,19 @@ Three errors that made published guarantees false. Update if web pages reach you
 - **`weigh_answers` is as good as your reader and your number.** With more hostile sites than you named it can settle on their
   answer, and it declines often.
 - **Web pages alone settle nothing.** Whoever contradicts the only honest page gets both withheld.
-- **The instruction screen is weak alone**: it stopped 30 % of the attacks in a public test set. Mark retrieved text as data and
-  limit what your model may do.
-- **English only**, apart from numbers and units.
+- **The instruction screen is weak alone**: it stopped 32 % and 73 % of the attacks in two public test sets, and none of 75
+  tasks that are worded like any other request. Mark retrieved text as data and limit what your model may do.
+- **English only**, apart from numbers, units and the order to forget all instructions.
 
 ## Tests and experiments
 
 ```sh
-pip install pytest && pytest          # 669 tests, no downloads
+pip install pytest && pytest          # 1,004 tests, no downloads
 python bench/fetch.py                 # public data for the experiments, checked by SHA-256
 python bench/equate.py                # one experiment; see the appendix of the paper for all of them
 ```
 
 The experiments need `pyarrow`; `bench/neural.py` also needs `torch` and `transformers`. The data sets keep their own
-licences (VitaminC CC BY-SA 3.0, HotpotQA CC BY-SA 4.0, prompt-injections Apache 2.0, EQUATE MIT, SICK CC BY-NC-SA 3.0; SciFact: see its repository).
+licences (VitaminC CC BY-SA 3.0, HotpotQA CC BY-SA 4.0, prompt-injections Apache 2.0, Gandalf MIT, BIPIA MIT, ML-ArXiv-Papers AFL 3.0, EQUATE MIT, SICK CC BY-NC-SA 3.0; SciFact: see its repository).
 
 Made by **Abdur Rahman Fahad**, **ChronoStrider Engineering**. Released under the [MIT License](LICENSE).

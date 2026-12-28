@@ -11,7 +11,7 @@ def interval(d, draws=2000):
     rng = random.Random(0); n = len(d); m = sorted(sum(rng.choices(d, k=n)) / n for _ in range(draws)); return f"{sum(d) / n:+.3f} [{m[int(.025 * draws)]:+.3f}, {m[int(.975 * draws)]:+.3f}]"
 
 if __name__ == "__main__":
-    e = {k: v for name in ("01_all", "25_all", "0125_some_1.3.0") for k, v in json.loads((D / f"web_ends_test_{name}.json").read_text(encoding="utf-8")).items()}
+    e = {k: v for name in ("01_all", "25_all", "0125_some_1.4.0") for k, v in json.loads((D / f"web_ends_test_{name}.json").read_text(encoding="utf-8")).items()}
     for n in (1, 2, 5):
         for ours in ("Lumo, answers, 0 hostile", "Lumo, answers, 1 hostile"):
             for other in ("ReliabilityRAG", "vote (RobustRAG)", "vote, lead over 1"):

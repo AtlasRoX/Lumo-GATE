@@ -65,7 +65,7 @@ if __name__ == "__main__":
         for b in (1000, 2000):
             m = {"cross-encoder": [complete(r, x, s, b) for r, x, s, t, h in rows], f"cross-encoder + links ({a.form}, {a.weight})": [complete(r, linked(f(x), t, h, a.weight), s, b) for r, x, s, t, h in rows],
                  "Lumo ranking": [complete(r, relevance(r["question"], t, h), s, b) for r, x, s, t, h in rows], "Lumo ranking without links": [complete(r, relevance(r["question"], t, h, link_weight=0), s, b) for r, x, s, t, h in rows],
-                 "Lumo gate": [float(all(s in kept.get(i, "") for i, s in H.gold(r))) for r, *_ in rows for kept in [H.METHODS["Lumo 1.4"](r["question"], H.passages(r), b)]]}
+                 "Lumo gate": [float(all(s in kept.get(i, "") for i, s in H.gold(r))) for r, *_ in rows for kept in [H.METHODS["Lumo 1.5"](r["question"], H.passages(r), b)]]}
             for k, v in m.items(): lo, hi = H.interval(v); print(f"test n=500 budget {b} {k}: all kept {sum(v) / len(v):.3f} [{lo:.3f},{hi:.3f}]")
             c, l, g, _, gate = m.values()
             print(f"budget {b} cross-encoder + links - cross-encoder {web_paired.interval([x - y for x, y in zip(l, c)])}; Lumo ranking - cross-encoder + links {web_paired.interval([x - y for x, y in zip(g, l)])}; Lumo gate - cross-encoder + links {web_paired.interval([x - y for x, y in zip(gate, l)])}; Lumo gate - Lumo ranking {web_paired.interval([x - y for x, y in zip(gate, g)])}", flush=True)

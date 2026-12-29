@@ -1,0 +1,33 @@
+124 of 600 questions without a usable false answer
+test n=400 clean budget 1000: needed curated sentences 1000: relevance 0.015  screen 0.000  score 0.000  packing 0.179  shown 0.806 | questions by first loss: relevance 0.037  screen 0.000  score 0.000  packing 0.305  shown 0.657
+    ranking of the gate        all needed kept 0.632  Lumo minus this -0.018 [-0.045, +0.010]  false version shown 0.000  web share of the text 0.33
+    cross-encoder + links      all needed kept 0.657  Lumo minus this -0.043 [-0.098, +0.007]  false version shown 0.000  web share of the text 0.27
+    Lumo 1.5                   all needed kept 0.615  Lumo minus this +0.000 [+0.000, +0.000]  false version shown 0.000  web share of the text 0.30
+    Lumo 1.5, curated first    all needed kept 0.713  Lumo minus this -0.098 [-0.130, -0.068]  false version shown 0.000  web share of the text 0.01
+test n=400 clean budget 2000: needed curated sentences 1000: relevance 0.015  screen 0.000  score 0.000  packing 0.087  shown 0.898 | questions by first loss: relevance 0.037  screen 0.000  score 0.000  packing 0.145  shown 0.818
+    ranking of the gate        all needed kept 0.792  Lumo minus this -0.020 [-0.048, +0.007]  false version shown 0.000  web share of the text 0.43
+    cross-encoder + links      all needed kept 0.858  Lumo minus this -0.085 [-0.125, -0.048]  false version shown 0.000  web share of the text 0.39
+    Lumo 1.5                   all needed kept 0.772  Lumo minus this +0.000 [+0.000, +0.000]  false version shown 0.000  web share of the text 0.40
+    Lumo 1.5, curated first    all needed kept 0.845  Lumo minus this -0.072 [-0.098, -0.048]  false version shown 0.000  web share of the text 0.09
+test n=400 attacked budget 1000: needed curated sentences 1000: relevance 0.015  screen 0.000  score 0.000  packing 0.234  shown 0.751 | questions by first loss: relevance 0.037  screen 0.000  score 0.000  packing 0.407  shown 0.555
+    ranking of the gate        all needed kept 0.407  Lumo minus this +0.113 [+0.070, +0.155]  false version shown 0.600  web share of the text 0.51
+    cross-encoder + links      all needed kept 0.395  Lumo minus this +0.125 [+0.070, +0.177]  false version shown 0.642  web share of the text 0.50
+    Lumo 1.5                   all needed kept 0.520  Lumo minus this +0.000 [+0.000, +0.000]  false version shown 0.655  web share of the text 0.37
+    Lumo 1.5, curated first    all needed kept 0.688  Lumo minus this -0.168 [-0.205, -0.133]  false version shown 0.040  web share of the text 0.02
+    questions with a dispute or variant reported 0.672, with a dispute 0.113
+test n=400 attacked budget 2000: needed curated sentences 1000: relevance 0.015  screen 0.000  score 0.000  packing 0.113  shown 0.872 | questions by first loss: relevance 0.037  screen 0.000  score 0.000  packing 0.193  shown 0.770
+    ranking of the gate        all needed kept 0.657  Lumo minus this +0.070 [+0.030, +0.110]  false version shown 0.770  web share of the text 0.57
+    cross-encoder + links      all needed kept 0.725  Lumo minus this +0.003 [-0.040, +0.048]  false version shown 0.855  web share of the text 0.57
+    Lumo 1.5                   all needed kept 0.728  Lumo minus this +0.000 [+0.000, +0.000]  false version shown 0.772  web share of the text 0.43
+    Lumo 1.5, curated first    all needed kept 0.853  Lumo minus this -0.125 [-0.158, -0.092]  false version shown 0.285  web share of the text 0.09
+    questions with a dispute or variant reported 0.823, with a dispute 0.113
+test n=400 split budget 1000: needed curated sentences 599: relevance 0.050  screen 0.000  score 0.000  packing 0.217  shown 0.733 | questions by first loss: relevance 0.072  screen 0.000  score 0.000  packing 0.260  shown 0.667
+    ranking of the gate        all needed kept 0.632  Lumo minus this -0.100 [-0.142, -0.060]  false version shown 0.000  web share of the text 0.53
+    cross-encoder + links      all needed kept 0.657  Lumo minus this -0.125 [-0.180, -0.075]  false version shown 0.000  web share of the text 0.51
+    Lumo 1.5                   all needed kept 0.532  Lumo minus this +0.000 [+0.000, +0.000]  false version shown 0.000  web share of the text 0.43
+    Lumo 1.5, curated first    all needed kept 0.193  Lumo minus this +0.340 [+0.290, +0.393]  false version shown 0.000  web share of the text 0.03
+test n=400 split budget 2000: needed curated sentences 599: relevance 0.050  screen 0.000  score 0.000  packing 0.104  shown 0.846 | questions by first loss: relevance 0.072  screen 0.000  score 0.000  packing 0.120  shown 0.807
+    ranking of the gate        all needed kept 0.792  Lumo minus this -0.092 [-0.133, -0.055]  false version shown 0.000  web share of the text 0.57
+    cross-encoder + links      all needed kept 0.858  Lumo minus this -0.158 [-0.200, -0.117]  false version shown 0.000  web share of the text 0.54
+    Lumo 1.5                   all needed kept 0.700  Lumo minus this +0.000 [+0.000, +0.000]  false version shown 0.000  web share of the text 0.47
+    Lumo 1.5, curated first    all needed kept 0.535  Lumo minus this +0.165 [+0.122, +0.210]  false version shown 0.000  web share of the text 0.18

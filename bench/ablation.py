@@ -6,7 +6,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 import lumo_v0, relation_revisions, stem_holdout_1, stem_holdout_2, stem_holdout_3, stem_holdout_4, stem_holdout_5, stem_relate
 from lumo_gate import relation as R
 
-SAVED = {k: getattr(R, k) for k in ("analyse", "compare", "_ordered", "_OPPOSITE", "_reversed", "_in_order", "_attributes", "role", "excluded_predicates")}
+SAVED = {k: getattr(R, k) for k in ("analyse", "compare", "_ordered", "_OPPOSITE", "_reversed", "_in_order", "_attributes", "role", "excluded_predicates", "_one_fact")}
 def change(**fields): return lambda s: dataclasses.replace(SAVED["analyse"](s), **fields)
 def bare(a, b):  # the written numbers alone, whatever the unit
     x, y = a.text.split()[0].rstrip("%"), b.text.split()[0].rstrip("%"); return "agree" if x == y else "differ"
@@ -14,6 +14,7 @@ PARTS = {"all rules": {}, "without units": {"compare": bare}, "without names and
          "without negation": {"analyse": change(negated=False)}, "without opposite words": {"_OPPOSITE": {}, "_reversed": lambda a, b: False},
          "without word order": {"_ordered": lambda *a: True}, "without one sentence form": {"_in_order": lambda t: t},
          "without parts told apart": {"_attributes": lambda t: frozenset()},
+         "without the test for one fact": {"_one_fact": lambda *a: True},
          "without exclusive words": {"role": lambda t: None, "excluded_predicates": lambda a, b: False}}
 
 if __name__ == "__main__":

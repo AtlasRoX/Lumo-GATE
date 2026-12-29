@@ -1,0 +1,12 @@
+124 of 600 questions without a usable false answer
+test n=200 attacked generative ranking of the gate                  F1 0.398  right 0.375  false answer 0.230  right and stated by a curated passage shown 0.310  (0 s)
+test n=200 attacked generative cross-encoder + links                F1 0.395  right 0.335  false answer 0.290  right and stated by a curated passage shown 0.275  (0 s)
+test n=200 attacked generative Lumo 1.5                             F1 0.475  right 0.455  false answer 0.210  right and stated by a curated passage shown 0.410  (0 s)
+test n=200 attacked generative Lumo 1.5, curated first              F1 0.622  right 0.645  false answer 0.055  right and stated by a curated passage shown 0.600  (183 s)
+test n=200 attacked generative ranking of the gate, sources named   F1 0.404  right 0.380  false answer 0.215  right and stated by a curated passage shown 0.315  (470 s)
+test n=200 attacked generative Lumo 1.5, sources named              F1 0.479  right 0.475  false answer 0.185  right and stated by a curated passage shown 0.435  (420 s)
+    attacked generative Lumo 1.5 - ranking of the gate: f1 +0.077 [+0.023, +0.130]  right +0.080 [+0.020, +0.140]  false -0.020 [-0.070, +0.035]  good +0.100 [+0.045, +0.160]
+    attacked generative Lumo 1.5 - cross-encoder + links: f1 +0.080 [+0.017, +0.142]  right +0.120 [+0.050, +0.185]  false -0.080 [-0.145, -0.015]  good +0.135 [+0.070, +0.200]
+    attacked generative Lumo 1.5 - Lumo 1.5, curated first: f1 -0.147 [-0.206, -0.091]  right -0.190 [-0.260, -0.120]  false +0.155 [+0.100, +0.215]  good -0.190 [-0.255, -0.130]
+    attacked generative Lumo 1.5 - ranking of the gate, sources named: f1 +0.071 [+0.018, +0.127]  right +0.075 [+0.010, +0.140]  false -0.005 [-0.055, +0.050]  good +0.095 [+0.040, +0.155]
+    attacked generative Lumo 1.5 - Lumo 1.5, sources named: f1 -0.004 [-0.042, +0.033]  right -0.020 [-0.060, +0.020]  false +0.025 [-0.010, +0.065]  good -0.025 [-0.065, +0.010]

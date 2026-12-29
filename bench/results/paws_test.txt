@@ -1,0 +1,3 @@
+Lumo 0.1 test n=8000, 3536 paraphrases: same 7744, right 3445 = 0.445 [0.43, 0.46], recall 0.974 | conflict 24, on paraphrases 8
+Lumo 1.4.0 test n=8000, 3536 paraphrases: same 1427, right 1197 = 0.839 [0.82, 0.86], recall 0.339 | conflict 59, on paraphrases 8
+Lumo 1.5.0 test n=8000, 3536 paraphrases: same 935, right 878 = 0.939 [0.92, 0.95], recall 0.248 | conflict 59, on paraphrases 8

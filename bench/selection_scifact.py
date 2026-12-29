@@ -19,7 +19,7 @@ def questions():
         for c in map(json.loads, (D / f).read_text(encoding="utf-8").splitlines()):
             if not c["evidence"]: continue
             q = terms(c["claim"]); hits = Counter()
-            for t in set(q):
+            for t in dict.fromkeys(q):  # not a set: its order, and with it the order of equal hits, changes with every process
                 if len(index.get(t, ())) < 1500: hits.update(index.get(t, ()))
             near = [n for n, _ in hits.most_common(80)]; s = bm25(q, [docs[n] for n in near])
             others = [ids[n] for _, n in sorted(zip(s, near), reverse=True) if ids[n] not in c["evidence"]]
@@ -32,7 +32,7 @@ def questions():
 if __name__ == "__main__":
     qs = questions(); print(len(qs), "claims, mean characters", sum(len(p["passage_text"]) for _, ps, _ in qs for p in ps) // len(qs))
     for b in (2000, 4000):
-        for n in ("random", "first sentences", "Lumo 0.1", "stems only", "stems + titles", "Lumo 1.4"):
+        for n in ("random", "first sentences", "Lumo 0.1", "stems only", "stems + titles", "Lumo 1.5"):
             v = []
             for q, ps, need in qs:
                 t = H.METHODS[n](q, ps, b); k = [s in t.get(i, "") for i, s in need]; v.append((sum(k) / len(k), float(all(k)), float(any(k))))

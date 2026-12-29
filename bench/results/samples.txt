@@ -1,8 +1,8 @@
-VitaminC claims, 2,000: {"same": {"said": 9, "right": 9, "precision": 1.0, "recall": 0.009018036072144289}, "conflict": {"said": 2, "right": 2, "precision": 1.0, "recall": 0.0026845637583892616}, "inverted": 0}
-revisions, 1,000 + 1,000: seen 0.182 taken for agreement 0.036 | false conflict 0.003
+VitaminC claims, 2,000: {"same": {"said": 6, "right": 6, "precision": 1.0, "recall": 0.006012024048096192}, "conflict": {"said": 2, "right": 2, "precision": 1.0, "recall": 0.0026845637583892616}, "inverted": 0}
+revisions, 1,000 + 1,000: seen 0.182 taken for agreement 0.026 | false conflict 0.003
 EQUATE 1500 StressTest n= 1152 conflict said   205 right   203 (of  401) | same said     0 right     0 contradiction    0
-EQUATE 1500 NewsNLI    n=  161 conflict said     0 right     0 (of    0) | same said     6 right     5 contradiction    0
+EQUATE 1500 NewsNLI    n=  161 conflict said     0 right     0 (of    0) | same said     5 right     4 contradiction    0
 EQUATE 1500 AWPNLI     n=  110 conflict said     0 right     0 (of   57) | same said     0 right     0 contradiction    0
 EQUATE 1500 RedditNLI  n=   44 conflict said     2 right     1 (of    4) | same said     1 right     0 contradiction    0
 EQUATE 1500 RTE_Quant  n=   33 conflict said     0 right     0 (of    0) | same said     0 right     0 contradiction    0
-EQUATE 1500 all        n= 1500 conflict said   207 right   204 (of  462) | same said     7 right     5 contradiction    0
+EQUATE 1500 all        n= 1500 conflict said   207 right   204 (of  462) | same said     6 right     4 contradiction    0

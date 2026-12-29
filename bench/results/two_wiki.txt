@@ -1,0 +1,11 @@
+n=2000 budget 1000 first sentences  all kept 0.269 [0.252,0.290]  needed kept 0.536  answer present 0.588 | bridge_comparison 0.310 (n=436)  comparison 0.581 (n=484)  compositional 0.132 (n=825)  inference 0.051 (n=255)
+n=2000 budget 1000 Lumo 0.1         all kept 0.294 [0.275,0.313]  needed kept 0.564  answer present 0.611 | bridge_comparison 0.101 (n=436)  comparison 0.694 (n=484)  compositional 0.193 (n=825)  inference 0.196 (n=255)
+n=2000 budget 1000 stems only       all kept 0.307 [0.289,0.326]  needed kept 0.574  answer present 0.627 | bridge_comparison 0.099 (n=436)  comparison 0.717 (n=484)  compositional 0.208 (n=825)  inference 0.204 (n=255)
+n=2000 budget 1000 stems + titles   all kept 0.310 [0.292,0.332]  needed kept 0.610  answer present 0.605 | bridge_comparison 0.071 (n=436)  comparison 0.740 (n=484)  compositional 0.219 (n=825)  inference 0.200 (n=255)
+n=2000 budget 1000 Lumo 1.5         all kept 0.512 [0.491,0.532]  needed kept 0.738  answer present 0.738 | bridge_comparison 0.399 (n=436)  comparison 0.715 (n=484)  compositional 0.479 (n=825)  inference 0.427 (n=255)
+n=2000 budget 2000 first sentences  all kept 0.676 [0.655,0.699]  needed kept 0.817  answer present 0.807 | bridge_comparison 0.885 (n=436)  comparison 0.930 (n=484)  compositional 0.482 (n=825)  inference 0.467 (n=255)
+n=2000 budget 2000 Lumo 0.1         all kept 0.459 [0.439,0.481]  needed kept 0.692  answer present 0.724 | bridge_comparison 0.392 (n=436)  comparison 0.769 (n=484)  compositional 0.345 (n=825)  inference 0.353 (n=255)
+n=2000 budget 2000 stems only       all kept 0.487 [0.466,0.508]  needed kept 0.713  answer present 0.748 | bridge_comparison 0.431 (n=436)  comparison 0.795 (n=484)  compositional 0.375 (n=825)  inference 0.365 (n=255)
+n=2000 budget 2000 stems + titles   all kept 0.524 [0.502,0.544]  needed kept 0.756  answer present 0.740 | bridge_comparison 0.456 (n=436)  comparison 0.853 (n=484)  compositional 0.402 (n=825)  inference 0.408 (n=255)
+n=2000 budget 2000 Lumo 1.5         all kept 0.675 [0.654,0.696]  needed kept 0.835  answer present 0.855 | bridge_comparison 0.606 (n=436)  comparison 0.853 (n=484)  compositional 0.621 (n=825)  inference 0.635 (n=255)
+147 s

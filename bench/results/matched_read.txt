@@ -1,0 +1,22 @@
+n=462 extractive cross-encoder              exact 0.201  F1 0.322 [0.289,0.359]  right 0.344  (961 s)
+n=300 generative cross-encoder              exact 0.377  F1 0.491 [0.435,0.544]  right 0.470  (961 s)
+n=462 extractive cross-encoder + links      exact 0.229  F1 0.361 [0.322,0.396]  right 0.381  (601 s)
+n=300 generative cross-encoder + links      exact 0.443  F1 0.575 [0.520,0.622]  right 0.563  (601 s)
+n=462 extractive ranking of the gate        exact 0.251  F1 0.385 [0.346,0.418]  right 0.403  (844 s)
+n=300 generative ranking of the gate        exact 0.410  F1 0.536 [0.477,0.582]  right 0.523  (844 s)
+n=462 extractive Lumo 1.5                   exact 0.258  F1 0.384 [0.345,0.423]  right 0.413  (458 s)
+n=300 generative Lumo 1.5                   exact 0.417  F1 0.546 [0.490,0.593]  right 0.533  (458 s)
+n=462 extractive only the needed sentences  exact 0.368  F1 0.539 [0.501,0.583]  right 0.600  (386 s)
+n=300 generative only the needed sentences  exact 0.577  F1 0.726 [0.685,0.770]  right 0.717  (386 s)
+extractive Lumo 1.5 - cross-encoder: f1 +0.062 [+0.026, +0.098]  right +0.069 [+0.026, +0.113]
+extractive Lumo 1.5 - cross-encoder + links: f1 +0.023 [-0.010, +0.057]  right +0.032 [-0.004, +0.071]
+extractive Lumo 1.5 - ranking of the gate: f1 -0.001 [-0.016, +0.015]  right +0.011 [-0.006, +0.028]
+extractive ranking of the gate - cross-encoder + links: f1 +0.024 [-0.008, +0.057]  right +0.022 [-0.015, +0.061]
+extractive cross-encoder + links - cross-encoder: f1 +0.039 [+0.011, +0.067]  right +0.037 [+0.002, +0.071]
+extractive Lumo 1.5 - only the needed sentences: f1 -0.155 [-0.199, -0.112]  right -0.186 [-0.234, -0.139]
+generative Lumo 1.5 - cross-encoder: f1 +0.054 [+0.004, +0.104]  right +0.063 [+0.010, +0.117]
+generative Lumo 1.5 - cross-encoder + links: f1 -0.030 [-0.079, +0.018]  right -0.030 [-0.083, +0.020]
+generative Lumo 1.5 - ranking of the gate: f1 +0.010 [-0.011, +0.032]  right +0.010 [-0.013, +0.037]
+generative ranking of the gate - cross-encoder + links: f1 -0.040 [-0.087, +0.008]  right -0.040 [-0.093, +0.010]
+generative cross-encoder + links - cross-encoder: f1 +0.084 [+0.045, +0.125]  right +0.093 [+0.050, +0.137]
+generative Lumo 1.5 - only the needed sentences: f1 -0.180 [-0.237, -0.129]  right -0.183 [-0.243, -0.130]

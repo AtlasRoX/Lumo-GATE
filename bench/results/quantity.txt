@@ -1,0 +1,38 @@
+Lumo 0.1 CORRECT         n= 333  same    4  conflict    3  new  326
+Lumo 0.1 UNIT_ERROR      n= 236  same   94  conflict   14  new  128
+Lumo 0.1 SCALE_ERROR     n= 240  same    9  conflict   65  new  166
+Lumo 0.1 RELATION_ERROR  n= 290  same   93  conflict   10  new  187
+Lumo 0.1 UNSUPPORTED     n= 401  same   19  conflict    5  new  377
+Lumo 0.1 precision of same 4/219 = 0.018 [0.007, 0.046], of conflict 89/97 = 0.918 [0.846, 0.958] (counting UNSUPPORTED as wrong); recall of same 4/333 = 0.012 [0.005, 0.030], of conflict 89/766 = 0.116 [0.095, 0.141]
+Lumo 1.4 CORRECT         n= 333  same    1  conflict    0  new  332
+Lumo 1.4 UNIT_ERROR      n= 236  same    0  conflict    0  new  236
+Lumo 1.4 SCALE_ERROR     n= 240  same    1  conflict   43  new  196
+Lumo 1.4 RELATION_ERROR  n= 290  same   11  conflict   13  new  266
+Lumo 1.4 UNSUPPORTED     n= 401  same    2  conflict    2  new  397
+Lumo 1.4 precision of same 1/15 = 0.067 [0.012, 0.298], of conflict 56/58 = 0.966 [0.883, 0.990] (counting UNSUPPORTED as wrong); recall of same 1/333 = 0.003 [0.001, 0.017], of conflict 56/766 = 0.073 [0.057, 0.094]
+Lumo 1.4 left open but named as variant {'CORRECT': 3, 'UNIT_ERROR': 94, 'UNSUPPORTED': 54, 'RELATION_ERROR': 77, 'SCALE_ERROR': 46}
+  same on UNSUPPORTED: The HR-TEM revealed spherical polycrystalline aggregates with an average particle size of ~ 100 nm, while FTIR confirmed phase purity and complete organic precursor elimination. || HR-TEM analysis revealed uniform spherical polycrystalline aggregates with an average particle size of ~100 nm, which represents superior morphological control, while FTIR spectroscopy confirmed phase purity and complete organic p
+  same on RELATION_ERROR: An entropy-triggered gate disables the term once the teacher entropy collapses, completing a drop-in replacement for default self-distillation. || An entropy-triggered gate disables the term once the teacher temperature collapses, completing a drop-in replacement for default self-distillation.
+  same on SCALE_ERROR: The strength and elongation had increased by 20% and 229%, respectively. || The strength and elongation had increased by 20% and 22.9%, respectively.
+  same on RELATION_ERROR: Treatment with nanocomposites (225 mg/kg) was compared to bulk Prussian blue (75 mg/kg), revealing enhanced detoxification efficiency. || Treatment with nanocomposites (75 mg/kg) was compared to bulk Prussian blue (225 mg/kg), revealing enhanced detoxification efficiency.
+  same on RELATION_ERROR: RSM results indicated 0.71% WTMF and 5.1% bitumen as an optimal combination of factors. || RSM results indicated 5.1% WTMF and 0.71% bitumen as an optimal combination of factors.
+  conflict on UNSUPPORTED: We introduce HEPA (Horizon-conditioned Event Predictive Architecture), built on two key principles. || We introduce HEPA (Horizon-conditioned Event Predictive Architecture), built on three key principles.
+  same on RELATION_ERROR: The mean call rate was 75.3% ± 4.3% and the imputed GEBV for 305‐day milk yield was 839.21 ± 61.6 kg. || The mean call rate was 839.21 ± 61.6 kg and the imputed GEBV for 305-day milk yield was 75.3% ± 4.3%.
+  same on RELATION_ERROR: Although 2D Gaussian Splatting (2DGS) is more suitable than 3D Gaussian Splatting (3DGS) for the explicit representation of continuous surfaces, research on generalizable feed-forward 2DGS frameworks for sparse-view satellite surf || Although 3D Gaussian Splatting (3DGS) is more suitable than 2D Gaussian Splatting (2DGS) for the explicit representation of continuous surfaces, research on generalizable feed-forward 2DGS frameworks for sparse-view satellite surf
+  same on RELATION_ERROR: The devices operated in the 1–3 GHz range and exhibited electromechanical coupling factors of about 0.3% for the Rayleigh mode at 1.7 GHz and 3% for the Sezawa mode at 2.75 GHz. || The devices operated in the 1–3 GHz range and exhibited electromechanical coupling factors of approximately 3% for the Rayleigh mode at 1.7 GHz and 0.3% for the Sezawa mode at 2.75 GHz.
+  same on RELATION_ERROR: In the testing set, CT-Radscore and PET-Radscore achieved AUCs of 0.785 (95% confidence interval [CI]: 0.592, 0.977) and 0.806 (95% CI: 0.625, 0.986), respectively. || In the testing set, CT-Radscore and PET-Radscore achieved AUCs of 0.806 (95% CI: 0.625, 0.986) and 0.785 (95% CI: 0.592, 0.977), respectively.
+  same on RELATION_ERROR: The odds of PM implantation were higher among individuals residing in municipalities with: larger population (odds ratio [OR]: 3.6; 95% confidence interval [CI]: 1.3 to 9.6), higher coverage of the Family Health Strategy (OR: 5.3; || The odds of PM implantation were higher among individuals residing in municipalities with smaller population (odds ratio [OR]: 3.6; 95% confidence interval [CI]: 1.3 to 9.6), higher coverage of the Family Health Strategy (OR: 5.3;
+  same on RELATION_ERROR: Compared with HfAlO with 14% oxygen vacancies, films with 21% oxygen vacancies could lower the polarization switching barrier and increase the fraction of the ferroelectric phase. || Compared with HfAlO with 21% oxygen vacancies, films with 14% oxygen vacancies could lower the polarization switching barrier and increase the fraction of the ferroelectric phase.
+  same on RELATION_ERROR: A systematic format failure emerges: NAIVE prompting (no system prompt) achieves up to 85% task accuracy on GSM8K but 0% output accuracy across all models and datasets. || A systematic format failure emerges: NAIVE prompting (no system prompt) achieves 0% task accuracy on GSM8K but up to 85% output accuracy across all models and datasets.
+  conflict on UNSUPPORTED: Data-analysis revealed no significant difference in DD between patients with and without POAF (P = 0.72). || Data-analysis revealed a significant difference in DD between patients with and without POAF (P = 0.72), with POAF patients showing elevated values.
+  same on UNSUPPORTED: A modified Hummer’s method was employed to synthesize GO, which was then functionalized with 3-MPTMS through a cross-linking method. || A modified Hummer's method was employed to synthesize GO, which was then functionalized with 3-MPTMS through a cross-linking method that proved superior to conventional approaches.
+  same on RELATION_ERROR: Our final system uses Qwen3-Embedding-8B for retrieval, a fine-tuned Qwen3-Reranker-8B for passage ranking, and Qwen3-32B for answer selection. || Our final system uses Qwen3-32B for retrieval, a fine-tuned Qwen3-Reranker-8B for passage ranking, and Qwen3-Embedding-8B for answer selection.
+4 s
+
+Lumo 1.5 CORRECT         n= 333  same    1  conflict    0  new  332
+Lumo 1.5 UNIT_ERROR      n= 236  same    0  conflict    0  new  236
+Lumo 1.5 SCALE_ERROR     n= 240  same    0  conflict   44  new  196
+Lumo 1.5 RELATION_ERROR  n= 290  same    0  conflict   13  new  277
+Lumo 1.5 UNSUPPORTED     n= 401  same    0  conflict    2  new  399
+Lumo 1.5 precision of same 1/1 = 1.000 [0.207, 1.000], of conflict 57/59 = 0.966 [0.885, 0.991] (counting UNSUPPORTED as wrong); recall of same 1/333 = 0.003 [0.001, 0.017], of conflict 57/766 = 0.074 [0.058, 0.095]
+Lumo 1.5 left open but named as variant {'CORRECT': 3, 'UNIT_ERROR': 94, 'UNSUPPORTED': 55, 'RELATION_ERROR': 86, 'SCALE_ERROR': 46}

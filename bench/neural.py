@@ -124,7 +124,7 @@ if __name__ == "__main__":
         res, spent = rank(rows, budgets)
         cache.write_text(json.dumps({f"{m}|{b}": v for (m, b), v in res.items()}), encoding="utf-8")
         for b in budgets:
-            for n in ("Lumo 0.1", "Lumo 1.4"): res[n, b] = [H.METHODS[n](r["question"], H.passages(r), b) for r in rows]
+            for n in ("Lumo 0.1", "Lumo 1.5"): res[n, b] = [H.METHODS[n](r["question"], H.passages(r), b) for r in rows]
             for (m, bb), v in res.items():
                 if bb == b:
                     j = [judge(r, x) for r, x in zip(rows, v)]; c = [sum(y) / len(j) for y in zip(*j)]; lo, hi = H.interval([y[1] for y in j])
@@ -135,7 +135,7 @@ if __name__ == "__main__":
         b = budgets[0]; keep = [k for k, r in enumerate(rows) if r["answer"].lower() not in ("yes", "no")]; rows = [rows[k] for k in keep]
         kept = {"only the needed sentences": [{i: " ".join(s for j, s in H.gold(r) if j == i) for i, _ in H.gold(r)} for r in rows],
                 "everything": [{i: p["passage_text"] for i, p in enumerate(H.passages(r))} for r in rows]}
-        for n in ("first sentences", "Lumo 0.1", "Lumo 1.4"): kept[n] = [H.METHODS[n](r["question"], H.passages(r), b) for r in rows]
+        for n in ("first sentences", "Lumo 0.1", "Lumo 1.5"): kept[n] = [H.METHODS[n](r["question"], H.passages(r), b) for r in rows]
         for m in ("MiniLM embeddings", "MiniLM cross-encoder"): kept[m] = [saved[f"{m}|{b}"][k] for k in keep]
         if a.only: kept = {k: v for k, v in kept.items() if k in a.only.split(",")}
         (OUT / f"read_{a.split}_{a.n}_{b}.json").write_text(json.dumps({**(json.loads(f.read_text(encoding="utf-8")) if a.only and (f := OUT / f"read_{a.split}_{a.n}_{b}.json").exists() else {}), **read(rows, kept)}), encoding="utf-8")
@@ -145,9 +145,9 @@ if __name__ == "__main__":
         tok, model = load(NLI, AutoModelForSequenceClassification)
         rows = [json.loads(x) for x in (Path(__file__).parent / f"data/vitaminc_{a.split}.jsonl").open(encoding="utf-8")]; rows = random.Random(0).sample(rows, a.n)
         said = dict(zip([(r["evidence"], r["claim"]) for r in rows], nli(tok, model, [(r["evidence"], r["claim"]) for r in rows], both=False)))
-        for name, fn in (("Lumo 0.1", lumo_v0.relate), ("Lumo 1.4", relate), ("NLI", lambda c, e: said[e, c])):
+        for name, fn in (("Lumo 0.1", lumo_v0.relate), ("Lumo 1.5", relate), ("NLI", lambda c, e: said[e, c])):
             print("VitaminC", a.split, name, json.dumps(RV.score(rows, fn), default=lambda x: round(x, 3)), flush=True)
         pos, neg = RR.pairs(a.split); pos, neg = random.Random(0).sample(pos, a.n // 2), random.Random(0).sample(neg, a.n // 2)
-        for name, fn in (("Lumo 0.1", lambda ps: [lumo_v0.relate(*p) for p in ps]), ("Lumo 1.4", lambda ps: [relate(*p) for p in ps]), ("NLI", lambda ps: nli(tok, model, ps))):
+        for name, fn in (("Lumo 0.1", lambda ps: [lumo_v0.relate(*p) for p in ps]), ("Lumo 1.5", lambda ps: [relate(*p) for p in ps]), ("NLI", lambda ps: nli(tok, model, ps))):
             p, n = fn(pos), fn(neg); print(f"revisions {a.split} {name}: seen {p.count('conflict')/len(p):.3f} taken for agreement {p.count('same')/len(p):.3f} | false conflict {n.count('conflict')/len(n):.3f}", flush=True)
     print(round(time.time() - t), "s")

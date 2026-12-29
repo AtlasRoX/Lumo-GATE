@@ -1,0 +1,5 @@
+HotpotQA paragraphs, all curated: 1000 pools, 32771 scored sentences, 79 with a supporting source (79 with a curated one); admission changes without "same" 0; text shown changes in 11 pools
+mixed, clean: 315 pools, 10480 scored sentences, 21 with a supporting source (9 with a curated one); admission changes without "same" 0; text shown changes in 6 pools
+mixed, attacked: 315 pools, 14021 scored sentences, 441 with a supporting source (324 with a curated one); admission changes without "same" 0; text shown changes in 221 pools
+mixed, split: 315 pools, 10408 scored sentences, 21 with a supporting source (9 with a curated one); admission changes without "same" 0; text shown changes in 6 pools
+194 s

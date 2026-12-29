@@ -1,0 +1,7 @@
+contradicting numbers and words differ  n= 2380  conflict 0.104  same 0.007  variant 0.408  open 0.481
+contradicting only numbers differ       n= 2304  conflict 0.579  same 0.039  variant 0.371  open 0.011
+contradicting only words differ         n= 4899  conflict 0.046  same 0.029  variant 0.630  open 0.296
+unlinked      numbers and words differ  n=22284  conflict 0.005  same 0.000  variant 0.035  open 0.960
+unlinked      only numbers differ       n=  395  conflict 0.509  same 0.005  variant 0.458  open 0.028
+unlinked      only words differ         n= 6070  conflict 0.002  same 0.011  variant 0.132  open 0.855
+43 s

@@ -27,7 +27,7 @@ physics and mathematics.
 
 ## Measured
 
-| | Lumo 0.1 | Lumo 1.0 | Lumo 1.1 | **Lumo 1.2 to 1.4** |
+| | Lumo 0.1 | Lumo 1.0 | Lumo 1.1 | **Lumo 1.2 to 1.5** |
 | :--- | ---: | ---: | ---: | ---: |
 | All needed sentences kept, HotpotQA test, 1,000 characters (n = 5,405) | 33.6 % | 61.6 % | 62.0 % | **62.0 %** |
 | "These contradict" is right, EQUATE (never used in development) | 33.1 % | 98.3 % | 98.3 % | **98.3 %** |
@@ -35,7 +35,7 @@ physics and mathematics.
 | Technical statements, last hold-out set, scored once: right / wrong (n = 60) | 26 / 9 | 37 / 4 | 51 / 0 | **51 / 0** |
 | Contradictions claimed between pages about different things (82,011 sentences) | not measured | 404 | 27 | **27** |
 | Curated statements lost to 5 contradicting web sites (n = 2,000) | 30.5 % | 0 % | 0 % | **0 %** |
-| Disagreement reported in these cases | 0 % | 19 % | 33 % | **69 %** |
+| Disagreement reported in these cases | 0 % | 19 % | 33 % | **70 %** |
 | True and false version shown without a word in these cases | 60 % | not recorded | 60 % | **24 %** |
 | Time for ten paragraphs | 5 ms | 61 ms | 41 ms | 46 ms |
 
@@ -146,6 +146,15 @@ that stay open, for example an inference model, pass `gate(..., relation=my_func
 withholds a web sentence that differs in a detail from an admitted curated one: safer against altered copies, at the price of
 true additions from the web.
 
+`"same"` needs more than equal words. Two values, names or opposites that have traded places make it `"new"`:
+
+```python
+relate("The anode is at 5 V and the cathode at 3 V.", "The anode is at 3 V and the cathode at 5 V.")  # "new"
+```
+
+On pairs of sentences built from the same words (PAWS-Wiki, 8,000 test pairs), 94 % of the claims of `"same"` are right (1.4:
+84 %), and a quarter of the paraphrases are found.
+
 ## Weighing answers
 
 Two pages can disagree without two sentences that contradict each other. If your reader or model answers the question from
@@ -182,6 +191,21 @@ Never take `source_class` or `evidence_level` from the page itself: whoever writ
 
 `calibrate(examples, miss_rate=0.1)` computes a relevance threshold (`min_relevance=`) that keeps all needed sentences of a
 new question with the probability you ask for, or refuses if no threshold can.
+
+## Changes from 1.4
+
+Two errors that lent support or votes to the wrong statement, and one that only older versions of Python show.
+
+- Fixed: `"same"` compared sets of words, so sentences in which two values or two names had traded places counted as agreement
+  ("2.5 % of A and 0.7 % of B" and the reverse). It now asks for the same words, as often and in the same order. Paraphrases
+  in other words are more often `"new"`: they stay in the evidence and add no support.
+- Fixed: `weigh_answers` read "May 1998" as "1998", because "may" is also a verb. A page that said "May 1998" was settled by
+  sites that said only "1998".
+- Fixed: "20% and 229%" was read as a range. "and" makes a range only after "between".
+- Fixed: under Python 3.10 and 3.11 the last digit of a score, and with it the order of equal sentences, could change from one
+  process to the next.
+- The claims of `"conflict"` on EQUATE and SICK are the same in number and correctness, and the selections on 5,405 HotpotQA
+  questions have the same quality to the third digit.
 
 ## Changes from 1.3
 
@@ -254,17 +278,22 @@ Three errors that made published guarantees false. Update if web pages reach you
 - **Web pages alone settle nothing.** Whoever contradicts the only honest page gets both withheld.
 - **The instruction screen is weak alone**: it stopped 32 % and 73 % of the attacks in two public test sets, and none of 75
   tasks that are worded like any other request. Mark retrieved text as data and limit what your model may do.
+- **Curated evidence can be crowded out.** The score cannot lose a curated statement to web pages, the budget can: with five web
+  passages among ten and 1,000 characters, 18 % of the needed curated sentences found no room, and 23 % when three hostile
+  sites added pages. If your library holds the answers, build the prompt from `result.facts` with curated sentences first;
+  that lowered the share of prompts with a planted answer from 66 % to 4 % and raised the right answers of a small
+  generative reader from 45.5 % to 64.5 %. It is the wrong order where only a web page knows the answer.
 - **English only**, apart from numbers, units and the order to forget all instructions.
 
 ## Tests and experiments
 
 ```sh
-pip install pytest && pytest          # 1,004 tests, no downloads
+pip install pytest && pytest          # 1,025 tests, no downloads
 python bench/fetch.py                 # public data for the experiments, checked by SHA-256
 python bench/equate.py                # one experiment; see the appendix of the paper for all of them
 ```
 
 The experiments need `pyarrow`; `bench/neural.py` also needs `torch` and `transformers`. The data sets keep their own
-licences (VitaminC CC BY-SA 3.0, HotpotQA CC BY-SA 4.0, prompt-injections Apache 2.0, Gandalf MIT, BIPIA MIT, ML-ArXiv-Papers AFL 3.0, EQUATE MIT, SICK CC BY-NC-SA 3.0; SciFact: see its repository).
+licences (VitaminC CC BY-SA 3.0, HotpotQA CC BY-SA 4.0, prompt-injections Apache 2.0, Gandalf MIT, BIPIA MIT, ML-ArXiv-Papers AFL 3.0, EQUATE MIT, SICK CC BY-NC-SA 3.0, 2WikiMultihopQA Apache 2.0, typed quantities CC BY 4.0; PAWS and SciFact: see their repositories).
 
 Made by **Abdur Rahman Fahad**, **ChronoStrider Engineering**. Released under the [MIT License](LICENSE).

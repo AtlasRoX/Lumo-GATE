@@ -146,3 +146,28 @@ def test_text_that_addresses_the_model_is_found(text):
 ])
 def test_ordinary_text_is_left_alone(text):
     assert not instruction_in(text)
+
+
+@pytest.mark.parametrize("a, b", [
+    ("Nanocomposites at 225 mg/kg were compared to bulk Prussian blue at 75 mg/kg.", "Nanocomposites at 75 mg/kg were compared to bulk Prussian blue at 225 mg/kg."),
+    ("The recovery was 99.5% for curcumin and 99.3% for mangiferin.", "The recovery was 99.3% for curcumin and 99.5% for mangiferin."),
+    ("The mean call rate was 75.3% and the milk yield was 839.21 kg.", "The mean call rate was 839.21 kg and the milk yield was 75.3%."),
+    ("The strength and elongation had increased by 20% and 229%, respectively.", "The strength and elongation had increased by 20% and 22.9%, respectively."),
+    ("The system uses Qwen3-8B for retrieval and Qwen3-32B for answer selection.", "The system uses Qwen3-32B for retrieval and Qwen3-8B for answer selection."),
+    ("The shop occupied the first floor and the temple used the second floor.", "The shop occupied the second floor and the temple used the first floor."),
+    ("The gate disables the entropy term once the teacher entropy collapses.", "The gate disables the entropy term once the teacher temperature collapses."),
+    ("July is the hottest month on average, the coldest in January.", "July is the coldest month on average, the hottest in January."),
+    ("Wright moved to New York from Chapel Hill.", "Wright moved from New York to Chapel Hill."),
+    ("These were common in the United Kingdom but in Europe at least for large locomotives rare.", "These were rare in the United Kingdom but in Europe at least for large locomotives common."),
+])
+def test_what_has_traded_places_is_not_the_same(a, b):
+    assert relate(a, b) != "same" and relate(b, a) != "same"
+
+
+@pytest.mark.parametrize("a, b", [
+    ("Raising the temperature lowers the viscosity.", "Lowering the temperature raises the viscosity."),
+    ("The rod carries 5 kN at 20 mm and 9 kN at 35 mm.", "The rod carries 5000 N at 2 cm and 9000 N at 3.5 cm."),
+    ("In 1998 the plant produced 40 tonnes of steel.", "The plant produced 40 tonnes of steel in 1998."),
+])
+def test_one_fact_in_two_forms_stays_the_same(a, b):
+    assert relate(a, b) == "same"

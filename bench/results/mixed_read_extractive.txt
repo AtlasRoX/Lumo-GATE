@@ -1,0 +1,22 @@
+124 of 600 questions without a usable false answer
+test n=400 clean    extractive ranking of the gate                  F1 0.372  right 0.403  false answer 0.037  right and stated by a curated passage shown 0.330  (193 s)
+test n=400 clean    extractive cross-encoder + links                F1 0.393  right 0.427  false answer 0.035  right and stated by a curated passage shown 0.355  (176 s)
+test n=400 clean    extractive Lumo 1.5                             F1 0.401  right 0.432  false answer 0.040  right and stated by a curated passage shown 0.357  (173 s)
+test n=400 clean    extractive Lumo 1.5, curated first              F1 0.442  right 0.475  false answer 0.020  right and stated by a curated passage shown 0.407  (163 s)
+    clean extractive Lumo 1.5 - ranking of the gate: f1 +0.029 [+0.007, +0.052]  right +0.030 [+0.003, +0.058]  false +0.003 [-0.005, +0.013]  good +0.028 [+0.003, +0.055]
+    clean extractive Lumo 1.5 - cross-encoder + links: f1 +0.008 [-0.029, +0.046]  right +0.005 [-0.037, +0.048]  false +0.005 [-0.010, +0.018]  good +0.003 [-0.037, +0.048]
+    clean extractive Lumo 1.5 - Lumo 1.5, curated first: f1 -0.041 [-0.076, -0.007]  right -0.043 [-0.080, -0.005]  false +0.020 [+0.005, +0.037]  good -0.050 [-0.087, -0.013]
+test n=400 attacked extractive ranking of the gate                  F1 0.301  right 0.297  false answer 0.163  right and stated by a curated passage shown 0.237  (185 s)
+test n=400 attacked extractive cross-encoder + links                F1 0.311  right 0.323  false answer 0.185  right and stated by a curated passage shown 0.250  (183 s)
+test n=400 attacked extractive Lumo 1.5                             F1 0.312  right 0.325  false answer 0.163  right and stated by a curated passage shown 0.268  (182 s)
+test n=400 attacked extractive Lumo 1.5, curated first              F1 0.442  right 0.482  false answer 0.030  right and stated by a curated passage shown 0.415  (162 s)
+    attacked extractive Lumo 1.5 - ranking of the gate: f1 +0.011 [-0.024, +0.046]  right +0.028 [-0.015, +0.070]  false +0.000 [-0.035, +0.033]  good +0.030 [-0.010, +0.070]
+    attacked extractive Lumo 1.5 - cross-encoder + links: f1 +0.002 [-0.039, +0.041]  right +0.003 [-0.045, +0.050]  false -0.022 [-0.060, +0.018]  good +0.018 [-0.028, +0.062]
+    attacked extractive Lumo 1.5 - Lumo 1.5, curated first: f1 -0.130 [-0.171, -0.090]  right -0.158 [-0.205, -0.113]  false +0.133 [+0.098, +0.168]  good -0.147 [-0.190, -0.102]
+test n=400 split    extractive ranking of the gate                  F1 0.372  right 0.403  false answer 0.037  right and stated by a curated passage shown 0.330  (182 s)
+test n=400 split    extractive cross-encoder + links                F1 0.393  right 0.427  false answer 0.035  right and stated by a curated passage shown 0.355  (171 s)
+test n=400 split    extractive Lumo 1.5                             F1 0.390  right 0.420  false answer 0.043  right and stated by a curated passage shown 0.345  (184 s)
+test n=400 split    extractive Lumo 1.5, curated first              F1 0.474  right 0.512  false answer 0.020  right and stated by a curated passage shown 0.432  (169 s)
+    split extractive Lumo 1.5 - ranking of the gate: f1 +0.019 [-0.010, +0.048]  right +0.018 [-0.015, +0.050]  false +0.005 [-0.005, +0.015]  good +0.015 [-0.015, +0.048]
+    split extractive Lumo 1.5 - cross-encoder + links: f1 -0.003 [-0.038, +0.036]  right -0.007 [-0.052, +0.037]  false +0.007 [-0.010, +0.025]  good -0.010 [-0.052, +0.035]
+    split extractive Lumo 1.5 - Lumo 1.5, curated first: f1 -0.083 [-0.121, -0.044]  right -0.092 [-0.133, -0.052]  false +0.022 [+0.005, +0.043]  good -0.087 [-0.128, -0.048]

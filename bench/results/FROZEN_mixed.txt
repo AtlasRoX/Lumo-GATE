@@ -1,0 +1,24 @@
+2026-12-29T04:47:42+06:00
+rules of 1.5, before PAWS test, the mixed test and the repeated tests
+3de7074040cb10bac27d51a6897a954005b18f57c0fea6e986d1f1a5a2f143a7 *lumo_gate/__init__.py
+f4d56583b45e0baf7d191a226dae42bc4ec7a7b6059fbe5bc90423f03784c4ee *lumo_gate/admission.py
+3d3d31b8980552ff404125c59528ebfe7a3649bf392650d93b2de9fc19a714c1 *lumo_gate/answers.py
+2aa85a752e5de3152a0112a8593c2b25e9fc9f7e0aa9d016bb1aea0dcd0935fc *lumo_gate/kinds.py
+924c3d5b0a1705568b6b375479fa70fa3fb09a65a9061d0a4182255c1cfa8695 *lumo_gate/near.py
+511714e4a525f042c35ffd30bdc8ecc2a77fd651e140e24bc055395839c1710e *lumo_gate/quantities.py
+620405eaed0b2b27aef164b3e782d5c15219c098166309fb3c2d1f6fd38cc2da *lumo_gate/relation.py
+85d01586348301f3b165a9dbdf801b54d9f9629c020719804cb5ab30a8fcc03f *lumo_gate/screen.py
+2b0a760956a63a322c160ca5a051a2a1bd6f85bd016292e173f4c30393b2c51a *lumo_gate/sources.py
+06ae8eb50b1fe499d0415e688b927c63d57ae697bcd94ebf3239cdcfc7baa75e *lumo_gate/subject.py
+fa8e6c6485a287462fe42b19ad48837a9052177f93b469e83364f8bf9902dd2d *lumo_gate/text.py
+0ed187056aabb93a932089be128aca086dc3fdf1a75691aabb45d68ddd35038d *bench/mixed.py
+75ae60562b2eb0acb46df1f15ac083d594131027124be6a1cf005b347041a99f *bench/llm.py
+382f17a5889c59654d6e997869a753f5d751193abd37d6f0e6b9d341f89bf85a *bench/read_matched.py
+f241773cddf33ed547c72c654272c15af31b3997cabac01385ede81901fa117a *bench/relation_slices.py
+1b8059e3aa622e8ff6d11453d953c4028d6adf5567dba12638261b756fac6b5c *bench/two_wiki.py
+6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e *bench/data/llm/qwen2.5-1.5b-instruct-q4_k_m.gguf
+changed after the test questions were scored:
+bench/mixed.py: scoring goes on where an interrupted run stopped
+lumo_gate/admission.py: the title credit is added with math.fsum, so that it does not depend on the order of a set (Python 3.10 and 3.11);
+    under Python 3.13, which was used for every measurement, scores and text of 150 questions are identical before and after
+bench/selection_scifact.py: equal hits are taken in the order of the claim's words and not in that of a set; SciFact was run again

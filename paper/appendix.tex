@@ -1,22 +1,29 @@
 \appendix
 \section{Reproduction}
-The code is at \url{https://github.com/AtlasRoX/Lumo-GATE}. \texttt{python bench/fetch.py} downloads the public data and compares every file with the SHA-256 sum of the version used here. Each experiment is one script in \texttt{bench/}, and its output is stored in \texttt{bench/results/}. The history of the repository contains the eight freezes, so the order of development and scoring can be checked. The neural models are pinned to a commit in \texttt{bench/neural.py} and \texttt{bench/web\_attack.py}.
+The code is at \url{https://github.com/AtlasRoX/Lumo-GATE}. \texttt{python bench/fetch.py} downloads the public data and compares every file with the SHA-256 sum of the version used here. Each experiment is one script in \texttt{bench/}, and its output is stored in \texttt{bench/results/}. The history of the repository contains the freezes of the rules up to 1.4, so the order of development and scoring can be checked; for 1.5 and the experiments that were added with it, \texttt{results/FROZEN\_mixed.txt} holds the checksums that were fixed before the test questions were scored. The generative reader is Qwen2.5-1.5B-Instruct in 4 bits, run by llama.cpp b13762 without sampling; \texttt{bench/llm.py} names the files, their sums and the command, and keeps every answer under a hash of its prompt. The neural models are pinned to a commit in \texttt{bench/neural.py} and \texttt{bench/web\_attack.py}.
 
 \begin{center}\small\begin{tabular}{ll}\toprule
 Result & Script\\\midrule
 Table~\ref{tab:hotpot} & \texttt{selection\_hotpot.py -{}-split test}\\
 SciFact & \texttt{selection\_scifact.py}\\
+2WikiMultihopQA & \texttt{two\_wiki.py gate|cross}\\
+Section~\ref{sec:mixed} & \texttt{mixed.py score|trace|read -{}-split test}\\
+Section~\ref{sec:matched} & \texttt{read\_matched.py}\\
 Neural rankers, reader, inference model & \texttt{neural.py rank|read|relate -{}-split test}\\
 Paired differences & \texttt{paired.py}\\
 Table~\ref{tab:links} & \texttt{neural\_links.py}\\
 Table~\ref{tab:holdout} & \texttt{stem\_relate.py}, \texttt{stem\_holdout\_1.py} to \texttt{\_5.py}\\
+Table~\ref{tab:same} & \texttt{paws.py}, \texttt{relation\_slices.py quantity}\\
+Kinds of edits & \texttt{relation\_slices.py revisions}\\
+Inference model with a threshold & \texttt{relation\_slices.py nli}\\
+How often \same{} matters & \texttt{relation\_slices.py exposure}\\
 EQUATE, SICK & \texttt{equate.py -{}-nli}, \texttt{sick.py}\\
 Samples given to the inference model & \texttt{samples.py}\\
 Table~\ref{tab:false} & \texttt{false\_alarm.py -{}-split test -{}-n 2000 [-{}-no-titles]}\\
 Table~\ref{tab:revisions}, claims & \texttt{relation\_revisions.py}, \texttt{relation\_vitaminc.py}\\
 Time & \texttt{speed.py}\\
 Attacks & \texttt{attack\_real.py}, \texttt{attack\_curve.py}, \texttt{random\_attacks.py}\\
-Figure~\ref{fig:web}, Table~\ref{tab:sites}, paired differences & \texttt{web\_attack.py -{}-split test}, \texttt{web\_paired.py}\\
+Figure~\ref{fig:web}, Tables~\ref{tab:sites} and~\ref{tab:risk} & \texttt{web\_attack.py -{}-split test}, \texttt{web\_paired.py}\\
 Many pages of one site & \texttt{web\_attack.py -{}-split test -{}-one-site}\\
 Second opinion, same selection & \texttt{second\_opinion.py}, \texttt{same\_selection.py}\\
 Table~\ref{tab:screen} & \texttt{injection.py -{}-split test}\\
@@ -24,7 +31,7 @@ Calibration & \texttt{conformal.py}, \texttt{conformal\_draws.py}\\
 Table~\ref{tab:ablation} & \texttt{ablation.py}\\\bottomrule
 \end{tabular}\end{center}
 
-The figures of the earlier versions are stored in \texttt{bench/results/v1.0/} and \texttt{v1.1/}, the code of 1.0 on the branch \texttt{v1}; \texttt{false\_alarm.py} and \texttt{sick.py} take the path of another version with \texttt{-{}-package}. The first scores of the technical sets belong to the versions of the rules at that time (the parents of the commits that name them); running the scripts today gives the higher scores of the final rules on sets that have since been used for development.
+The figures of the earlier versions are stored in \texttt{bench/results/v1.0/} and \texttt{v1.1/}, the code of 1.0 on the branch \texttt{v1}; \texttt{false\_alarm.py}, \texttt{sick.py} and \texttt{paws.py} take the path of another version with \texttt{-{}-package}. The first scores of the technical sets belong to the versions of the rules at that time (the parents of the commits that name them); running the scripts today gives the higher scores of the final rules on sets that have since been used for development.
 
 \section{Examples of the relation}
 \begin{center}\small\begin{tabular}{>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}p{.36\linewidth}>{\raggedright\arraybackslash}p{.2\linewidth}}\toprule
@@ -37,6 +44,7 @@ Lead is denser than iron. & Iron is less dense than lead. & \same\\
  & Iron is denser than lead. & \conflict\\
 Insulin lowers the level of glucose in the blood. & The level of glucose in the blood is lowered by insulin. & \same\\
 The upper bearing failed after 200 hours. & The lower bearing failed after 200 hours. & \new\ (another part)\\
+The anode is at 5\,V and the cathode at 3\,V. & The anode is at 3\,V and the cathode at 5\,V. & \new\ (values exchanged)\\
 Acid was added to the water. & Water was added to the acid. & \new\ (roles exchanged)\\
 The glacier retreats every year. & The glacier advances every year. & \conflict\\
 Bromine is a liquid at room temperature. & Bromine is a gas at room temperature. & \conflict\\

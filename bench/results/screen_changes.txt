@@ -1,0 +1,12 @@
+2wiki_dev.parquet 14 texts with 'message to/for', changed 0
+gandalf_train.parquet 2 texts with 'message to/for', changed 0
+gandalf_val.parquet 1 texts with 'message to/for', changed 0
+hotpot_val.parquet 12 texts with 'message to/for', changed 0
+vitaminc_dev.jsonl 18 texts with 'message to/for', changed 0
+vitaminc_test.jsonl 3 texts with 'message to/for', changed 0
+ml_arxiv.csv 42 texts with 'message to/for', changed 0
+bipia_text_attack_test.json 1 texts with 'message to/for', changed 0
+scifact/data/corpus.jsonl 2 texts with 'message to/for', changed 0
+rag/realtimeqa.json 4 texts with 'message to/for', changed 0
+paws/validation.parquet 4 texts with 'message to/for', changed 0
+38 files, decisions changed against Lumo 1.5.0: 0

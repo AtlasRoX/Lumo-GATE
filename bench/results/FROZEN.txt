@@ -4,3 +4,5 @@
 c794df7 fix: 1.3 counts one site once whatever its pages claim, and a page without weight joins no two sources; final freeze of the rules of 1.3
 75197b8 fix: 1.3 follows names into a source only from sources of its rank or a higher one; final freeze of the rules of 1.3, replaces the first
 5a7067a feat: 1.4 reads universities and repositories as web pages and stops more text that addresses the model; final freeze of the rules of 1.4
+b4146b5 fix: 1.6 leaves reports that a message is sent to agents alone; final freeze of the rules of 1.6
+9a936eb fix: 1.6 finds the reports in whole paragraphs too; final freeze of the rules of 1.6, replaces the first

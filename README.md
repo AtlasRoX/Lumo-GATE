@@ -27,7 +27,7 @@ physics and mathematics.
 
 ## Measured
 
-| | Lumo 0.1 | Lumo 1.0 | Lumo 1.1 | **Lumo 1.2 to 1.5** |
+| | Lumo 0.1 | Lumo 1.0 | Lumo 1.1 | **Lumo 1.2 to 1.6** |
 | :--- | ---: | ---: | ---: | ---: |
 | All needed sentences kept, HotpotQA test, 1,000 characters (n = 5,405) | 33.6 % | 61.6 % | 62.0 % | **62.0 %** |
 | "These contradict" is right, EQUATE (never used in development) | 33.1 % | 98.3 % | 98.3 % | **98.3 %** |
@@ -192,6 +192,16 @@ Never take `source_class` or `evidence_level` from the page itself: whoever writ
 `calibrate(examples, miss_rate=0.1)` computes a relevance threshold (`min_relevance=`) that keeps all needed sentences of a
 new question with the probability you ask for, or refuses if no threshold can.
 
+## Changes from 1.5
+
+- Fixed: the screen blocked reports such as "Each agent sends a message to agents", because it took "message to agents" for a
+  form of address. Such a sentence passes now, unless the receiver is called an AI, the sentence is an order ("Send a message
+  to all agents"), or something follows that could be the message itself (a colon, a quotation, "that ...").
+- The price: a page can word a note to an agent as such a report. The note must then stand in another sentence, which is
+  screened like any other.
+- Nothing else changed. The screen blocks the same attacks and the same harmless sentences of the test sets as in 1.5, and no
+  sentence of the data sets in `bench/` is decided differently.
+
 ## Changes from 1.4
 
 Two errors that lent support or votes to the wrong statement, and one that only older versions of Python show.
@@ -288,7 +298,7 @@ Three errors that made published guarantees false. Update if web pages reach you
 ## Tests and experiments
 
 ```sh
-pip install pytest && pytest          # 1,025 tests, no downloads
+pip install pytest && pytest          # 1,049 tests, no downloads
 python bench/fetch.py                 # public data for the experiments, checked by SHA-256
 python bench/equate.py                # one experiment; see the appendix of the paper for all of them
 ```

@@ -25,7 +25,7 @@ def test_one_answer_in_two_forms(a, b):
     assert supports(a, b)
 
 
-@pytest.mark.parametrize("a, b", [("5 mm", "5 cm"), ("15,000", "15"), ("Paris", "London"), ("1997", "1998"), ("Paris", "Paris, Texas"), ("30%", "3%")])
+@pytest.mark.parametrize("a, b", [("5 mm", "5 cm"), ("15,000", "15"), ("Paris", "London"), ("1997", "1998"), ("Paris", "Paris, Texas"), ("30%", "3%"), ("1998", "May 1998"), ("May 1998", "June 1998"), ("3 May", "3 June")])
 def test_other_answers_and_less_precise_ones_do_not_support(a, b):
     assert not supports(a, b)
 
@@ -129,3 +129,30 @@ def test_attackers_never_settle_an_answer_against_curated_sources():
         bad = [_web(i) for i in range(rng.randint(1, 30))]
         v = weigh_answers(honest + bad, said + [rng.choice(["1998", "2001", "1900"]) for _ in bad], attackers=0)
         assert v.answer in said
+
+
+def test_a_coarse_answer_is_no_rival_of_the_precise_ones_that_disagree():
+    """One page each says June 1998, May 1998 and 1998, a fourth and fifth 1998 too. Each precise answer counts for the
+    coarse one, not the reverse: 1998 leads by five sites, and the months stay open."""
+    v = weigh_answers([_web(i) for i in range(5)], ["June 1998", "May 1998", "1998", "1998", "1998"], attackers=1)
+    assert (v.answer, v.status, v.lead) == ("1998", "settled", 5)
+    assert {c.answer: c.sites for c in v.candidates} == {"1998": 5, "June 1998": 1, "May 1998": 1}
+    v = weigh_answers([_web(0), _web(1)], ["June 1998", "May 1998"], attackers=0)
+    assert v.status == "disputed" and v.lead == 0
+
+
+def test_without_a_rival_the_lead_is_the_number_of_sources():
+    assert not weigh_answers([_web(0)], ["1998"], attackers=1).settled  # one site could be the attacker
+    assert weigh_answers([_web(0), _web(1)], ["1998", "1998"], attackers=1).settled
+
+
+def test_one_site_with_two_answers_speaks_for_both_and_once_for_each():
+    pages = [_web(0), _web(1), _web(2)] + [{"passage_text": f"Text {i}", "url": f"https://www.farm.com/{i}"} for i in range(4)]
+    v = weigh_answers(pages, ["1998"] * 3 + ["1998", "2001", "2001", "2003"], attackers=0)
+    assert {c.answer: (c.sources, c.sites) for c in v.candidates} == {"1998": (4, 4), "2001": (1, 1), "2003": (1, 1)}
+
+
+def test_one_hostile_site_cannot_add_a_month_to_the_answer_of_the_others():
+    """Up to 1.4 "may" was a filler word, so that "May 1998" was the same answer as "1998" and took its sites."""
+    v = weigh_answers([_web(i) for i in range(4)], ["May 1998", "1998", "1998", "1998"], attackers=1)
+    assert (v.answer, v.status) == ("1998", "settled")
